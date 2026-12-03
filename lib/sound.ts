@@ -1,7 +1,7 @@
 // Soft, optional sound cues. Off by default. Nothing here is required to use the quiz.
 // Cues are limited to: paper movement, envelope opening, a subtle seal/stamp, and a gentle
 // camera-shutter "evidence lock". No ambience, no loops, nothing loud.
-export type Cue = 'tap' | 'paper' | 'open' | 'seal' | 'shutter';
+export type Cue = 'tap' | 'paper' | 'open' | 'seal' | 'shutter' | 'stamp';
 
 let ctx: AudioContext | null = null;
 let on = false;
@@ -59,6 +59,14 @@ export function play(kind: Cue) {
     case 'paper': burst(c, t, 0.18, 0.07, 'bandpass', 3200, 5200); break;
     case 'open': burst(c, t, 0.45, 0.07, 'bandpass', 2200, 4800); burst(c, t + 0.18, 0.22, 0.05, 'lowpass', 900); break;
     case 'seal': thud(c, t, 0.09, 120, 70, 0.16); burst(c, t, 0.05, 0.03, 'highpass', 4000); break;
+    case 'stamp':
+      // heavy rubber stamp on a wooden desk: sub thump, body knock, paper slap, short room tail
+      thud(c, t, 0.55, 150, 38, 0.34);
+      thud(c, t, 0.3, 320, 90, 0.12);
+      burst(c, t, 0.05, 0.22, 'lowpass', 1800, 600);
+      burst(c, t + 0.005, 0.09, 0.12, 'bandpass', 1400, 700);
+      burst(c, t + 0.03, 0.28, 0.05, 'lowpass', 420, 160);
+      break;
     case 'shutter': burst(c, t, 0.035, 0.05, 'bandpass', 2600); burst(c, t + 0.07, 0.05, 0.04, 'bandpass', 1800); break;
   }
 }

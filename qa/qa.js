@@ -71,7 +71,7 @@ async function run() {
       check(new Set(names).size === 3, `${tag}: trio not distinct ${names}`);
       const ctas = await p.evaluate(() => { const a = document.querySelector('a.cta'), b = document.querySelector('a.cta-2'); return { a: a.textContent, b: b.textContent, ah: a.getBoundingClientRect().height, bh: b.getBoundingClientRect().height, ay: a.getBoundingClientRect().y, by: b.getBoundingClientRect().y, ahref: a.href, bhref: b.href }; });
       check(/Find a Last Crumb store/.test(ctas.a) && /lastcrumb\.com/.test(ctas.ahref), `${tag}: store CTA not primary`);
-      check(/Shop online/.test(ctas.b) && /goldbelly/.test(ctas.bhref) && ctas.ay < ctas.by && ctas.ah >= ctas.bh, `${tag}: online CTA must be secondary`);
+      check(/goldbelly/.test(ctas.bhref) && ctas.ay < ctas.by && ctas.ah >= ctas.bh, `${tag}: online CTA must be secondary`);
       check(await p.evaluate(() => !document.querySelector('.fog, .lamp, .dust, .flash')), `${tag}: fog layers still present`);
       await overlapCheck(p, tag + ' result'); await targets(p, tag + ' result');
       const img = await p.evaluate(() => { const i = document.querySelector('.cookie'); return i && i.complete && i.naturalWidth; });
@@ -129,12 +129,34 @@ async function run() {
     for (let i = 0; i < 6; i++) { await q.waitForSelector('.ans'); await q.locator('.ans').nth(1).click(); await q.waitForTimeout(700); if (await q.locator('text=Bonus clue').count()) { await q.locator('.ans').first().click(); await q.waitForTimeout(500); } }
     check(!!(await q.waitForSelector('.cine.reveal video.clip.on', { timeout: 3000 }).catch(() => null)), 'reveal video did not play');
     const t1 = Date.now(); await q.waitForSelector('.stamp', { timeout: 6000 }); const rt = Date.now() - t1; check(rt <= 3000, `reveal took ${rt}ms`); log(`reveal ~${rt}ms after video start`); await c.close(); }
-  // iPhone-style autoplay refusal: play() rejects -> the FULL still intro must run (not a flash), then landing
+  // iPhone Low Power Mode style: play() rejects -> portrait gets the canvas IMAGE SEQUENCE (real motion), landscape the still timeline
   { const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c.newPage();
     await q.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('blocked', 'NotAllowedError')); });
+    const t0 = Date.now(); await q.goto(BASE + '/quiz?debug=1');
+    check(!!(await q.waitForSelector('canvas.seqc.on', { timeout: 5000 }).catch(() => null)), 'autoplay-blocked portrait: image sequence did not start');
+    const s1 = await q.evaluate(() => { const c = document.querySelector('canvas.seqc.on'); return c.toDataURL().length; }); await q.waitForTimeout(900);
+    const s2 = await q.evaluate(() => { const c = document.querySelector('canvas.seqc.on'); return c ? c.toDataURL().length : 0; });
+    check(s1 !== s2, 'sequence canvas is not changing between frames');
+    await q.waitForSelector('text=Open the case file', { timeout: 10000 }); const dt = Date.now() - t0;
+    check(dt >= 4000, `blocked-portrait intro too short (${dt}ms)`); log(`autoplay-blocked portrait sequence ran ${dt}ms`); await c.close(); }
+  { const c = await b.newContext({ viewport: { width: 1280, height: 720 } }); const q = await c.newPage();
+    await q.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('blocked', 'NotAllowedError')); });
     const t0 = Date.now(); await q.goto(BASE + '/quiz?debug=1'); await q.waitForSelector('.cine.still', { timeout: 4000 });
-    await q.waitForSelector('text=Open the case file', { timeout: 8000 }); const dt = Date.now() - t0;
-    check(dt >= 2200, `autoplay-blocked intro too short (${dt}ms), it should play the full still version`); log(`autoplay-blocked fallback ran ${dt}ms`); await c.close(); }
+    await q.waitForSelector('text=Open the case file', { timeout: 9000 }); const dt = Date.now() - t0;
+    check(dt >= 2200, `autoplay-blocked landscape too short (${dt}ms)`); log(`autoplay-blocked landscape still ran ${dt}ms`); await c.close(); }
+  // sequence frames blocked too -> falls back to the still timeline, never stuck
+  { const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c.newPage();
+    await q.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('blocked', 'NotAllowedError')); });
+    await q.route('**/seq/**', r => r.abort()); await q.goto(BASE + '/quiz?debug=1');
+    check(!!(await q.waitForSelector('.cine.still', { timeout: 4000 }).catch(() => null)), 'seq failure did not fall back to still');
+    await q.waitForSelector('text=Open the case file', { timeout: 9000 }); log('seq blocked -> still fallback ok'); await c.close(); }
+  // reveal in blocked mode: sequence then ink stamp then result
+  { const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c.newPage();
+    await q.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('blocked', 'NotAllowedError')); });
+    await q.goto(BASE + '/quiz'); await q.waitForSelector('.cine-skip'); await q.click('.cine-skip'); await q.click('text=Open the case file');
+    for (let i = 0; i < 6; i++) { await q.waitForSelector('.ans'); await q.locator('.ans').nth(1).click(); await q.waitForTimeout(700); if (await q.locator('text=Bonus clue').count()) { await q.locator('.ans').first().click(); await q.waitForTimeout(500); } }
+    check(!!(await q.waitForSelector('.cine.reveal canvas.seqc.on', { timeout: 4000 }).catch(() => null)), 'blocked reveal: sequence did not play');
+    await q.waitForSelector('svg.ink.card.on', { timeout: 4000 }); await q.waitForSelector('h1', { timeout: 5000 }); log('blocked reveal: seq + ink stamp + result ok'); await c.close(); }
   // intro failure: reference images blocked -> homepage still reachable
   { const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c.newPage();
     await q.route('**/reference/**', r => r.abort()); await q.route('**/video/**', r => r.abort()); await q.goto(BASE + '/quiz');

@@ -34,3 +34,9 @@ All copy/mappings live in `lib/content.ts`. Tests: `npm test` (scoring), `qa/qa.
 - Intro: NY plate fades in -> Arrival (1.3x) -> 0.2 s hold -> Opening (1.6x) -> crossfade to homepage. Reveal: landed still -> Opening (2.8x) -> CASE CLOSED stamp -> result (~2 s). Skip always works; failures fall back to the still timeline.
 - Rejected takes (kept out): Opening 16:9 take 1 and 2 had the wax seal riding up with the flap / a seal-shaped blob on the flap. Take 3 is clean.
 - Credits spent this pass: ~33k (images ~4k, 5 video generations incl. 2 rejected Opening takes). Not yet done: second variation of Arrival (accepted on first take after inspection).
+
+## v3 (iPhone + polish)
+- Portrait fallback image sequence (`public/seq/*-p/00..47.webp`, canvas player in `components/Cinematic.tsx`) runs when video autoplay is refused (iOS Low Power Mode). Fails over to the still timeline.
+- "Case closed" is now an SVG ink stamp (`Stamp`), multiplied into the card, with slam + frame thump and a heavy `stamp` sound cue.
+- Result page trimmed: no micro-label rows, no "why fit"/framing/offer placeholder. Mono labels now use the brand sans. Polaroid caption centered and larger.
+- Debug: open `/quiz?debug=1` to see video / sequence / still and "video wanted".

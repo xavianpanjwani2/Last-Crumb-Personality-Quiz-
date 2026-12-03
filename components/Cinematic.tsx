@@ -108,6 +108,85 @@ function useTimers(list: [number, () => void][], deps: unknown[]) {
   }, deps);
 }
 
+/* ------------------------------ INK STAMP ------------------------------ */
+// A rubber stamp pressed into the card: brand sans, brand red, double rule, rough edges, uneven ink and
+// speckle dropout (SVG turbulence), multiplied into the paper so it reads as ink, not an overlay.
+export function Stamp({ on = true, portrait = false, mode = 'card', fid = 'ink' }: { on?: boolean; portrait?: boolean; mode?: 'card' | 'static' | 'inline'; fid?: string }) {
+  return (
+    <svg className={`ink ${mode} ${mode === "inline" ? "stamp" : ""} ${portrait ? 'p' : ''} ${on ? 'on' : ''}`} viewBox="0 0 400 156" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id={fid} x="-6%" y="-10%" width="112%" height="120%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="warp" />
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="rough" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="grain" />
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4.2 0 0 0 3.3" result="holes" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="11" result="press" />
+          <feColorMatrix in="press" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.6 0 0 0 1.75" result="uneven" />
+          <feComposite in="rough" in2="holes" operator="in" result="a" />
+          <feComposite in="a" in2="uneven" operator="in" />
+        </filter>
+      </defs>
+      <g filter={`url(#${fid})`} fill="none" stroke="currentColor">
+        <rect x="8" y="8" width="384" height="140" rx="10" strokeWidth="7" />
+        <rect x="21" y="21" width="358" height="114" rx="5" strokeWidth="2.5" />
+        <text x="200" y="53" textAnchor="middle" fill="currentColor" stroke="none" className="ink-small" textLength="196" lengthAdjust="spacing">LAST CRUMB</text>
+        <text x="200" y="113" textAnchor="middle" fill="currentColor" stroke="none" className="ink-big" textLength="326" lengthAdjust="spacingAndGlyphs">CASE CLOSED</text>
+      </g>
+    </svg>
+  );
+}
+
+/* ------------------------------ IMAGE SEQUENCE ------------------------------ */
+// Portrait fallback when the browser will not autoplay video (iOS Low Power Mode etc.): 48 small stills
+// drawn to a canvas on a timer. No <video> involved, so no autoplay policy applies.
+const SEQ_FRAMES = 48;
+function useSeq(cv: React.RefObject<HTMLCanvasElement | null>, dir: string, rate: number, load: boolean, run: boolean,
+  cb: { onStart?: () => void; onEnd: () => void; onFail: () => void }) {
+  const imgs = useRef<HTMLImageElement[]>([]);
+  const ok = useRef<boolean[]>([]);
+  const cbs = useRef(cb);
+  cbs.current = cb;
+  useEffect(() => {
+    if (!load) return;
+    ok.current = [];
+    imgs.current = Array.from({ length: SEQ_FRAMES }, (_, i) => {
+      const im = new Image();
+      im.onload = () => { ok.current[i] = true; };
+      im.onerror = () => { if (i === 0) cbs.current.onFail(); };
+      im.src = `/seq/${dir}/${String(i).padStart(2, '0')}.webp`;
+      return im;
+    });
+  }, [load, dir]);
+  useEffect(() => {
+    if (!run) return;
+    let raf = 0, t0 = 0, done = false;
+    const fm = 4000 / SEQ_FRAMES / rate;
+    const failT = setTimeout(() => { if (!t0 && !done) { done = true; cbs.current.onFail(); } }, 2500);
+    const paint = (n: number) => {
+      const c = cv.current; const ctx = c?.getContext('2d');
+      if (!c || !ctx) return;
+      for (let k = Math.min(n, SEQ_FRAMES - 1); k >= 0; k--) if (ok.current[k]) { ctx.drawImage(imgs.current[k], 0, 0, c.width, c.height); return; }
+    };
+    const tick = (now: number) => {
+      if (done) return;
+      if (!t0) {
+        if (!ok.current[0]) { raf = requestAnimationFrame(tick); return; }
+        t0 = now; clearTimeout(failT); cbs.current.onStart?.();
+      }
+      const n = Math.floor((now - t0) / fm);
+      paint(n);
+      if (n >= SEQ_FRAMES) { done = true; cbs.current.onEnd(); return; }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { done = true; cancelAnimationFrame(raf); clearTimeout(failT); };
+  }, [cv, run, rate, dir]);
+}
+
+function SeqCanvas({ cref, on }: { cref: React.RefObject<HTMLCanvasElement | null>; on: boolean }) {
+  return <canvas ref={cref} className={`pic clip seqc ${on ? 'on' : ''}`} width={432} height={768} aria-hidden="true" />;
+}
+
 /* ------------------------------ INTRO ------------------------------ */
 // Start on the NY night plate (fades in), Arrival clip slides the envelope in, a short hold on the landed
 // seal, Opening clip lifts the flap and raises a blank card, then a crossfade into the homepage.
@@ -117,12 +196,17 @@ export function Intro({ caseNumber, onDone }: { caseNumber: string; onDone: () =
   const wantVideo = canVideo();
   const aRef = useRef<HTMLVideoElement>(null);
   const bRef = useRef<HTMLVideoElement>(null);
+  const caRef = useRef<HTMLCanvasElement>(null);
+  const cbRef = useRef<HTMLCanvasElement>(null);
   const dbg = useDebug();
   const ready = useStart(aRef, wantVideo, 1500, 1.3);
   const { finish, leaving } = useFinish(onDone);
   const [seg, setSeg] = useState<'a' | 'b' | 'end'>('a');
+  const [seqFail, setSeqFail] = useState(false);
+  const [seqGo, setSeqGo] = useState(false);
   const useVid = ready === 'playing';
-  const useStatic = ready === 'no';
+  const useSeqMode = ready === 'no' && wantVideo && portrait && !seqFail;
+  const useStatic = ready === 'no' && !useSeqMode;
 
   useEffect(() => {
     if (!useVid) return;
@@ -152,6 +236,23 @@ export function Intro({ caseNumber, onDone }: { caseNumber: string; onDone: () =
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useVid, finish]);
 
+  // image-sequence path (autoplay blocked)
+  useSeq(caRef, 'arrival-p', 1.3, useSeqMode, useSeqMode && seg === 'a', {
+    onStart: () => { setSeqGo(true); play('paper'); },
+    onEnd: () => { play('seal'); setTimeout(() => setSeg('b'), 200); },
+    onFail: () => setSeqFail(true),
+  });
+  useSeq(cbRef, 'open-p', 1.6, useSeqMode, useSeqMode && seg === 'b', {
+    onStart: () => play('open'),
+    onEnd: () => { setSeg('end'); setTimeout(() => finish(), 300); },
+    onFail: () => finish(),
+  });
+  useEffect(() => {
+    if (!useSeqMode) return;
+    const t = setTimeout(() => finish(), 12000);
+    return () => clearTimeout(t);
+  }, [useSeqMode, finish]);
+
   // still path
   const T = portrait ? 2800 : 3600;
   const reduce = isReduced();
@@ -161,6 +262,7 @@ export function Intro({ caseNumber, onDone }: { caseNumber: string; onDone: () =
     [sT, () => finish(false)],
   ] : [], [useStatic]);
 
+  const label = useVid ? `video (${seg})` : useSeqMode ? `sequence (${seg})` : useStatic ? 'still fallback' : 'starting…';
   return (
     <div className={`cine intro ${useStatic ? 'still' : ''} ${leaving ? 'leaving' : ''}`} style={{ ['--T' as string]: `${sT}ms` }} onClick={() => finish(false)} role="presentation">
       <div className={`cine-frame ${portrait ? 'p' : ''}`}>
@@ -173,32 +275,39 @@ export function Intro({ caseNumber, onDone }: { caseNumber: string; onDone: () =
           </>
         ) : (
           <>
-            <Pic name="ny-night-plate" className={`w-plate ${useVid ? 'gone' : ''}`} />
+            <Pic name="ny-night-plate" className={`w-plate ${useVid || seqGo ? 'gone' : ''}`} />
             {wantVideo && <Clip vref={aRef} name={CLIPS.arrival} on={useVid && seg === 'a'} poster={S.surface} />}
-            {wantVideo && <Clip vref={bRef} name={CLIPS.open} on={seg !== 'a'} poster={S.sealed} />}
+            {wantVideo && <Clip vref={bRef} name={CLIPS.open} on={useVid && seg !== 'a'} poster={S.sealed} />}
+            {useSeqMode && <SeqCanvas cref={caRef} on={seqGo} />}
+            {useSeqMode && <SeqCanvas cref={cbRef} on={seg !== 'a'} />}
           </>
         )}
       </div>
       <p className={`mono gold cine-text ${useStatic ? 'i-text' : `v-text ${seg !== 'a' ? 'on' : ''}`}`}>{caseNumber}</p>
-      {dbg && <p className="dbg">intro: {useVid ? `video (${seg})` : useStatic ? 'still fallback' : 'starting…'} · video wanted: {String(wantVideo)} · {portrait ? '9:16' : '16:9'}</p>}
+      {dbg && <p className="dbg">intro: {label} · video wanted: {String(wantVideo)} · {portrait ? '9:16' : '16:9'}</p>}
       <button className="cine-skip" onClick={(e) => { e.stopPropagation(); finish(false); }}>Skip</button>
     </div>
   );
 }
 
 /* ------------------------------ REVEAL ------------------------------ */
-// Landed envelope -> Opening clip (flap lifts, card rises) -> CASE CLOSED stamp -> result. Usable in ~2s.
+// Landed envelope -> Opening clip (flap lifts, card rises) -> ink stamp pressed on the card -> result.
 export function Reveal({ onDone }: { onDone: () => void }) {
   const portrait = isPortrait();
   const S = still(portrait);
   const wantVideo = canVideo();
   const rRef = useRef<HTMLVideoElement>(null);
+  const cvRef = useRef<HTMLCanvasElement>(null);
   const dbg = useDebug();
   const ready = useStart(rRef, wantVideo, 1200, 2.8);
   const { finish, leaving } = useFinish(onDone);
   const [stamped, setStamped] = useState(false);
+  const [seqFail, setSeqFail] = useState(false);
+  const [seqGo, setSeqGo] = useState(false);
   const useVid = ready === 'playing';
-  const useStatic = ready === 'no';
+  const useSeqMode = ready === 'no' && wantVideo && portrait && !seqFail;
+  const useStatic = ready === 'no' && !useSeqMode;
+  const stampIt = useCallback(() => { setStamped(true); play('stamp'); }, []);
 
   useEffect(() => {
     if (!useVid) return;
@@ -206,46 +315,58 @@ export function Reveal({ onDone }: { onDone: () => void }) {
     if (!v) return;
     const s1 = setTimeout(() => play('seal'), 150);
     const s2 = setTimeout(() => play('open'), 400);
-    const onEnd = () => { setStamped(true); play('shutter'); };
-    v.addEventListener('ended', onEnd);
+    v.addEventListener('ended', stampIt);
     const fail = setTimeout(() => finish(), 5000);
-    return () => { v.removeEventListener('ended', onEnd); clearTimeout(s1); clearTimeout(s2); clearTimeout(fail); };
-  }, [useVid, finish]);
+    return () => { v.removeEventListener('ended', stampIt); clearTimeout(s1); clearTimeout(s2); clearTimeout(fail); };
+  }, [useVid, finish, stampIt]);
+
+  useSeq(cvRef, 'open-p', 2.8, useSeqMode, useSeqMode, {
+    onStart: () => { setSeqGo(true); play('seal'); setTimeout(() => play('open'), 250); },
+    onEnd: stampIt,
+    onFail: () => setSeqFail(true),
+  });
+  useEffect(() => {
+    if (!useSeqMode) return;
+    const t = setTimeout(() => finish(), 6000);
+    return () => clearTimeout(t);
+  }, [useSeqMode, finish]);
 
   useEffect(() => {
-    if (!stamped || !useVid) return;
-    const t = setTimeout(() => finish(), 250);
+    if (!stamped || useStatic) return;
+    const t = setTimeout(() => finish(), 850);
     return () => clearTimeout(t);
-  }, [stamped, useVid, finish]);
+  }, [stamped, useStatic, finish]);
 
   const reduce = isReduced();
-  const T = reduce ? 900 : 2000;
+  const T = reduce ? 900 : 2300;
   useTimers(useStatic ? [
-    ...(reduce ? [] : [[T * 0.24, () => play('seal')], [T * 0.42, () => play('open')], [T * 0.6, () => play('shutter')]] as [number, () => void][]),
+    ...(reduce ? [] : [[T * 0.24, () => play('seal')], [T * 0.42, () => play('open')], [T * 0.62, () => play('stamp')]] as [number, () => void][]),
     [T, () => finish(false)],
   ] : [], [useStatic]);
 
+  const label = useVid ? 'video' : useSeqMode ? 'sequence' : useStatic ? 'still fallback' : 'starting…';
   return (
     <div className={`cine reveal ${useStatic ? 'still' : ''} ${leaving ? 'leaving' : ''}`} style={{ ['--T' as string]: `${T}ms` }} onClick={() => finish(false)} role="status" aria-label="Evidence verified. Case closed.">
       <div className="cine-prog" aria-hidden="true">{Array.from({ length: 6 }).map((_, i) => <i key={i} style={{ ['--k' as string]: i }} />)}</div>
       <p className={`mono gold cine-text ${useStatic ? 'r-text' : `v-vtext ${stamped ? 'off' : 'on'}`}`}>Evidence verified</p>
-      <div className={`cine-frame ${portrait ? 'p' : ''}`}>
+      <div className={`cine-frame ${portrait ? 'p' : ''} ${stamped ? 'thump' : ''}`}>
         {useStatic ? (
           <>
             <Pic name={S.sealed} className="r-sealed" />
             <span className="seal-pulse r-pulse" />
             <Pic name={S.card} className="r-open" />
-            <span className="cine-stamp r-stamp">Case closed</span>
+            <Stamp mode="static" portrait={portrait} fid="ink-r" />
           </>
         ) : (
           <>
             <Pic name={S.sealed} className="w-still" />
             {wantVideo && <Clip vref={rRef} name={CLIPS.open} on={useVid} poster={S.sealed} />}
-            <span className={`cine-stamp v-stamp ${stamped ? 'on' : ''}`}>Case closed</span>
+            {useSeqMode && <SeqCanvas cref={cvRef} on={seqGo} />}
+            <Stamp on={stamped} portrait={portrait} fid="ink-r" />
           </>
         )}
       </div>
-      {dbg && <p className="dbg">reveal: {useVid ? 'video' : useStatic ? 'still fallback' : 'starting…'} · {portrait ? '9:16' : '16:9'}</p>}
+      {dbg && <p className="dbg">reveal: {label} · {portrait ? '9:16' : '16:9'}</p>}
       <button className="cine-skip" onClick={(e) => { e.stopPropagation(); finish(false); }}>Skip</button>
     </div>
   );

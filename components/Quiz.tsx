@@ -7,7 +7,7 @@ import {
 import { cookieFor, shouldFollowUp, winner, type Follow } from '../lib/scoring';
 import { track } from '../lib/events';
 import { play, setSound } from '../lib/sound';
-import { Intro, Reveal, canVideo, clipSrc, CLIPS } from './Cinematic';
+import { Intro, Reveal, Stamp, canVideo, clipSrc, CLIPS } from './Cinematic';
 import { drawShareCard } from '../lib/shareCard';
 
 type Step = 'boot' | 'intro' | 'landing' | 'q' | 'follow' | 'reveal' | 'result';
@@ -310,17 +310,14 @@ export default function Quiz() {
 
           {step === 'result' && R && C && res && (
             <>
-              <div className="stamp" aria-hidden="true">Case closed</div>
-              <p className="mono gold">You are</p>
+              <Stamp mode="inline" fid="ink-q" />
               <h1 className="h1" ref={headRef} tabIndex={-1}>{R.name}</h1>
               <p className="body desc">{R.description}</p>
-              <section className="casefile" aria-labelledby="cf-h">
-                <h2 id="cf-h" className="mono gold cf-title">{TRIO_COPY.heading}</h2>
+              <section className="casefile" aria-label="Your cookies">
                 <article className="match primary">
-                  <p className="mono gold">{TRIO_COPY.roles[0]}</p>
                   <h3 className="match-name">{C.name}</h3>
                   <p className="serif flavor">{C.flavor}</p>
-                  <p className="proof"><span className="mono gold">The proof</span> {C.notes}</p>
+                  <p className="proof">{C.notes}</p>
                 </article>
                 <div className="minis">
                   {[1, 2].map((i) => {
@@ -329,7 +326,6 @@ export default function Quiz() {
                       <article className="mini" key={m.id}>
                         <img src={`/cookies/thumb/${m.id}.webp`} alt="" width={72} height={72} loading="lazy" />
                         <div>
-                          <p className="mono gold">{TRIO_COPY.roles[i]}</p>
                           <h3 className="mini-name">{m.name}</h3>
                           <p className="serif mini-flavor">{m.flavor}</p>
                         </div>
@@ -338,29 +334,16 @@ export default function Quiz() {
                   })}
                 </div>
               </section>
-              <div className="whyfit">
-                <p className="mono gold">Why these fit you</p>
-                <ul>
-                  <li><strong>{C.flavor}.</strong> {R.why}</li>
-                  <li><strong>{COOKIES[trio[1]].flavor}.</strong> {TRIO_COPY.why[1]}</li>
-                  <li><strong>{COOKIES[trio[2]].flavor}.</strong> {TRIO_COPY.why[2]}</li>
-                </ul>
-              </div>
-              <ul className="framing" aria-label="Ways to take it home">
-                {TRIO_COPY.framing.map((f) => <li key={f.t}><strong>{f.t}</strong><span>{f.d}</span></li>)}
-              </ul>
               <a className="cta" href={COPY.storeUrl} target="_blank" rel="noopener noreferrer" onClick={() => track('store_cta_clicked', { result_type: res.p, where: 'store_locator' })}>
                 {COPY.storeCta} <span aria-hidden="true">→</span>
               </a>
               <a className="cta-2" href={shopLink(res.cookie)} target="_blank" rel="noopener noreferrer" onClick={() => track('store_cta_clicked', { result_type: res.p, cookie: res.cookie, where: 'shop_online' })}>
-                <span className="mono">Shop online</span>
                 <b>{R.cta} →</b>
               </a>
               <div className="row">
                 <button className="ghost" onClick={share}>Share my result</button>
                 <button className="ghost" onClick={copy}>Copy link</button>
               </div>
-              <p className="offer"><span className="mono gold">Offer</span> {COPY.offerPlaceholder}</p>
               <button className="back" onClick={() => reset()}>↺ Retake quiz</button>
             </>
           )}
