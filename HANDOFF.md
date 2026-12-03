@@ -1,0 +1,18 @@
+# Which Crumb Are You? — Handoff
+
+**Live:** https://last-crumb-which-crumb.vercel.app/quiz (no login). QR: `public/qr.png` (adds `?src=qr`).
+Repo branch: `claude/magical-wozniak-a3o5yh`. Vercel project `last-crumb-which-crumb`, Git-linked; production branch is `main`.
+
+## Built
+Landing, 6 questions, optional follow-up after Q3, analyzing, 4 results (First Bite, Connoisseur, Showstopper, Host) each with a matched real cookie, share card (PNG), copy link, store CTA, offer placeholder, retake, hidden demo reset (long-press logo 900 ms), desktop presentation layout, reduced-motion support, local-only analytics events, optional synthesized sounds (off by default). Shareable results via `?r=<personality>&c=<cookie>`.
+All copy/mappings live in `lib/content.ts`. Tests: `npm test` (scoring), `qa/qa.js` (Playwright, 4 viewports).
+
+## Caveats / decide
+- **Q4 answer mapping is a judgment call** (trying it first → First Bite, surprise factor → Showstopper). Change in `lib/content.ts`.
+- Offer text and store CTA (lastcrumb.com) are placeholders. No offers invented.
+- Deck fonts (Neue Montreal / Schotis) not used; free substitutes (Inter Tight, Source Serif 4, IBM Plex Mono).
+- Liquid Death deck art intentionally excluded. No hero video (real photos animated instead).
+- No music generated; sounds are synthesized in-browser. Naughty List / Death by Chocolate cookies not added.
+- Cookie photos upscaled 2x with ElevenLabs Topaz (about 32,600 of the 40,000 credit cap used).
+- I could not read Claude `/usage` from inside the session; check it yourself.
+- Deploy flow: see PLAN.md (create_deployment with target production).

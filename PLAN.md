@@ -34,7 +34,8 @@ Flavor names: O.G.=Chocolate Chip; Everything But The Candles=Birthday Cake; Mad
 - [ ] 2:00-3:30 all screens, motion, share card, sound toggle
 - [ ] 3:30-4:30 Playwright QA at 360x640, 390x844, 768x1024, 1440x900; fix
 - [ ] 4:30 feature freeze
-- [ ] 5:00 production deploy (only if QA passed), public/qr.png, HANDOFF.md
+- [x] production deploy live (aabc242) and QA passed on prod
+- [ ] re-deploy to production after any later commit, public/qr.png, HANDOFF.md
 - [ ] 5:40 live-link check; redeploy last good build if broken
 
 ## FAIL-SAFE (plan B)
@@ -47,5 +48,6 @@ If primary session is not progressing, a backup fresh session reads this file + 
 ## Vercel link status (verified 12:05AM)
 - Project last-crumb-which-crumb IS linked to github xavianpanjwani2/Last-Crumb-Personality-Quiz-. Every push deploys automatically (no connector needed).
 - Production branch is `main`; we only push claude/magical-wozniak-a3o5yh, so pushes create PREVIEW deployments (public, SSO off). Preview URL pattern: last-crumb-which-crumb-git-<branch>-xavianpanjwani1-8361s-projects.vercel.app
-- To make the live URL (last-crumb-which-crumb.vercel.app) serve the build: promote a good preview deployment with Vercel request_promote / promote, or ask via connector. If no connector available, the preview URL for the branch is the fallback live link.
+- LIVE (done 12:40 AM ET): production deployment dpl_EPdyFrUiYj5n5icxkMU4tYCALXTa (commit aabc242) serves https://last-crumb-which-crumb.vercel.app/quiz, HTTP 200, no login, e2e QA ALL PASSED against it.
+- To ship a newer build: push to the work branch, wait for READY preview, then Vercel create_deployment with requestBody {name, project, target:"production", deploymentId:<preview id>} (request_promote only accepts production-target deployments). Rollback = same call with dpl_EPdyFrUiYj5n5icxkMU4tYCALXTa.
 - Latest deployment is ERROR only because the repo has no Next.js app yet. It should go green once /quiz app (package.json, app/) is pushed.
