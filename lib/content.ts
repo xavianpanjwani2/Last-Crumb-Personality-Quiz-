@@ -168,7 +168,13 @@ export const COPY = {
   noWrong: 'No wrong answers. Just different kinds of indulgence.',
   start: 'Open the case file',
   storeCta: 'Find a Last Crumb store',
-  storeUrl: 'https://lastcrumb.com/',
+  storeUrl: 'https://lastcrumb.com/pages/stores',
+  // Last Crumb has no per-flavor pages. All 12 matched flavors live on the Core Collection page.
+  // To deep-link a flavor later, add its URL to SHOP_URL below.
+  shopUrl: 'https://lastcrumb.goldbelly.com/the-core-collection-12-pack',
   offerPlaceholder: 'Offer placeholder: in-store perk to be confirmed by Last Crumb.',
   caseNumber: 'CASE FILE Nº 0001',
 };
+
+export const SHOP_URL: Record<string, string> = {};
+export const shopLink = (cookieId: string) => SHOP_URL[cookieId] || COPY.shopUrl;

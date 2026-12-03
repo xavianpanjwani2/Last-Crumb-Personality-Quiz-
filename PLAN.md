@@ -51,3 +51,7 @@ If primary session is not progressing, a backup fresh session reads this file + 
 - LIVE (done 12:40 AM ET): production deployment dpl_EPdyFrUiYj5n5icxkMU4tYCALXTa (commit aabc242) serves https://last-crumb-which-crumb.vercel.app/quiz, HTTP 200, no login, e2e QA ALL PASSED against it.
 - To ship a newer build: push to the work branch, wait for READY preview, then Vercel create_deployment with requestBody {name, project, target:"production", deploymentId:<preview id>} (request_promote only accepts production-target deployments). Rollback = same call with dpl_EPdyFrUiYj5n5icxkMU4tYCALXTa.
 - Latest deployment is ERROR only because the repo has no Next.js app yet. It should go green once /quiz app (package.json, app/) is pushed.
+
+## Mystery pass (12:55 AM ET)
+- New synthesized sound design (drone bed + minor-key bells + knock/paper/tension/reveal cues), fog/lamp/dust atmosphere, develop-in headlines, dealt answers with strike-through beat, silhouette scan then developed cookie on result, new share card.
+- Result CTA links to https://lastcrumb.goldbelly.com/the-core-collection-12-pack (all 12 flavors; no per-flavor pages exist). Add deep links in SHOP_URL in lib/content.ts.

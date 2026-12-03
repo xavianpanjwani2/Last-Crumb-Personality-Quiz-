@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  COPY, COOKIES, FOLLOW_UP, FOLLOW_UP_OPTIONS, QUESTIONS, RESULTS, type P,
+  COPY, COOKIES, FOLLOW_UP, shopLink, FOLLOW_UP_OPTIONS, QUESTIONS, RESULTS, type P,
 } from '../lib/content';
 import { cookieFor, shouldFollowUp, winner, type Follow } from '../lib/scoring';
 import { track } from '../lib/events';
-import { play, setSound } from '../lib/sound';
+import { play, setSound, setIntensity } from '../lib/sound';
 import { drawShareCard } from '../lib/shareCard';
 
 type Step = 'landing' | 'q' | 'follow' | 'analyzing' | 'result';
@@ -71,6 +71,8 @@ export default function Quiz() {
   const [toast, setToast] = useState('');
   const [card, setCard] = useState<string | null>(null);
   const [typed, setTyped] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const stageRef = useRef<HTMLElement>(null);
   const press = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hydrated = useRef(false);
   const headRef = useRef<HTMLHeadingElement>(null);
@@ -127,12 +129,20 @@ export default function Quiz() {
     setRes({ p, cookie });
     setTyped(0);
     setStep('analyzing');
+    play('tension');
     track('quiz_completed', { result_type: p, completed: true });
   }, []);
 
+  const pick = (i: number) => {
+    if (picked !== null) return;
+    setPicked(i);
+    play('tap');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => { setPicked(null); answer(i); }, reduce ? 0 : 340);
+  };
+
   const answer = (i: number) => {
     const qi = answers.length;
-    play('tap');
     track('question_answered', { question_number: qi + 1, answer_selected: QUESTIONS[qi].answers[i].label });
     const next = [...answers, i];
     setAnswers(next);
@@ -169,15 +179,15 @@ export default function Quiz() {
   useEffect(() => {
     if (step !== 'analyzing') return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const t1 = setInterval(() => { setTyped((n) => n + 1); play('key'); }, reduce ? 200 : 650);
+    const t1 = setInterval(() => { setTyped((n) => n + 1); play('key'); }, reduce ? 200 : 900);
     const t2 = setTimeout(() => {
       setStep('result');
-      play('stamp');
+      play('reveal');
       if (res) {
         track('result_viewed', { result_type: res.p });
         try { window.history.replaceState(null, '', `?r=${res.p}&c=${res.cookie}`); } catch { /* ignore */ }
       }
-    }, reduce ? 800 : 2400);
+    }, reduce ? 800 : 3200);
     return () => { clearInterval(t1); clearTimeout(t2); };
   }, [step, res]);
 
@@ -209,15 +219,26 @@ export default function Quiz() {
   const toggleSound = () => { const n = !soundOn; setSoundOn(n); setSound(n); if (n) play('tap'); };
 
   const qi = answers.length;
+  useEffect(() => { setIntensity(step === 'analyzing' || step === 'result' ? 6 : answers.length); }, [step, answers.length]);
+  const onMove = (e: React.PointerEvent) => {
+    const el = stageRef.current;
+    if (!el) return;
+    el.style.setProperty('--mx', `${e.clientX}px`);
+    el.style.setProperty('--my', `${e.clientY}px`);
+  };
   const q = QUESTIONS[Math.min(qi, 5)];
   const R = res ? RESULTS[res.p] : null;
   const C = res ? COOKIES[res.cookie] : null;
-  const visualCookie = step === 'result' && C ? C.id : step === 'q' ? Object.keys(COOKIES)[(qi * 2 + 1) % 12] : 'og';
+  const visualCookie = (step === 'result' || step === 'analyzing') && C ? C.id : step === 'q' ? Object.keys(COOKIES)[(qi * 2 + 1) % 12] : 'og';
   const lines = ['Cross-referencing the clues…', 'Checking the flavor files…', 'Match found.'];
 
   return (
-    <main className="stage" data-step={step}>
+    <main className="stage" data-step={step} ref={stageRef} onPointerMove={onMove}>
       <div className="bg" aria-hidden="true" />
+      <div className="fog" aria-hidden="true"><i /><i /><i /></div>
+      <div className="lamp" aria-hidden="true" />
+      <div className="dust" aria-hidden="true">{Array.from({ length: 14 }).map((_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>
+      {step === 'result' && <div className="flash" aria-hidden="true" />}
       <header className="top">
         <button
           className="logo-btn"
@@ -228,7 +249,7 @@ export default function Quiz() {
           <img src="/case/logo.webp" alt="Last Crumb" width={140} height={31} />
         </button>
         <span className="mono case-no">{COPY.caseNumber}</span>
-        <button className="sound" aria-pressed={soundOn} onClick={toggleSound}>
+        <button className={`sound ${!soundOn && step === 'landing' ? 'nudge' : ''}`} aria-pressed={soundOn} onClick={toggleSound}>
           Sound: {soundOn ? 'on' : 'off'}
         </button>
       </header>
@@ -257,7 +278,7 @@ export default function Quiz() {
               <h1 className="h2" ref={headRef} tabIndex={-1}>{q.text}</h1>
               <div className="answers" role="group" aria-label="Answers">
                 {q.answers.map((a, i) => (
-                  <button key={a.label} className="ans" onClick={() => answer(i)}>
+                  <button key={a.label} className={`ans ${picked === i ? 'picked' : ''}`} style={{ ['--d' as string]: `${i * 70}ms` }} disabled={picked !== null && picked !== i} onClick={() => pick(i)}>
                     <span className="mono letter">{'ABCD'[i]}</span>
                     <span>{a.label}</span>
                   </button>
@@ -274,7 +295,7 @@ export default function Quiz() {
               <h1 className="h2" ref={headRef} tabIndex={-1}>{FOLLOW_UP[followFor]}</h1>
               <div className="answers" role="group" aria-label="Answers">
                 {FOLLOW_UP_OPTIONS.map((o, i) => (
-                  <button key={o.label} className="ans" onClick={() => answerFollow(o.weight)}>
+                  <button key={o.label} className="ans" style={{ ['--d' as string]: `${i * 70}ms` }} onClick={() => answerFollow(o.weight)}>
                     <span className="mono letter">{'ABC'[i]}</span><span>{o.label}</span>
                   </button>
                 ))}
@@ -307,8 +328,14 @@ export default function Quiz() {
                 <p className="body why"><strong>Why this fits you.</strong> {R.why}</p>
                 <p className="proof"><span className="mono gold">The proof</span> {C.notes}</p>
               </div>
-              <a className="cta" href={COPY.storeUrl} target="_blank" rel="noopener noreferrer" onClick={() => track('store_cta_clicked', { result_type: res.p })}>
+              <ul className="tags" aria-label="Best for">
+                {R.bestFor.map((b) => <li key={b}>{b}</li>)}
+              </ul>
+              <a className="cta" href={shopLink(res.cookie)} target="_blank" rel="noopener noreferrer" onClick={() => track('store_cta_clicked', { result_type: res.p, cookie: res.cookie })}>
                 {R.cta} <span aria-hidden="true">→</span>
+              </a>
+              <a className="text-link" href={COPY.storeUrl} target="_blank" rel="noopener noreferrer" onClick={() => track('store_cta_clicked', { result_type: res.p, where: 'store_locator' })}>
+                {COPY.storeCta}
               </a>
               <div className="row">
                 <button className="ghost" onClick={share}>Share my result</button>
@@ -323,8 +350,8 @@ export default function Quiz() {
         {step !== 'q' && step !== 'follow' ? (
           <Visual
             cookieId={visualCookie}
-            tag={step === 'result' && C ? `EXHIBIT A · ${C.name.toUpperCase()}` : 'EXHIBIT A'}
-            label={step === 'result' && C ? C.flavor : 'The final clue is the first bite'}
+            tag={step === 'result' && C ? `EXHIBIT A · ${C.name.toUpperCase()}` : step === 'analyzing' ? 'EXHIBIT A · CLASSIFIED' : 'EXHIBIT A'}
+            label={step === 'result' && C ? C.flavor : step === 'analyzing' ? 'Developing the evidence…' : 'The final clue is the first bite'}
           />
         ) : (
           <Visual cookieId={visualCookie} tag={`CLUE ${Math.min(qi + 1, 6)}`} label="Every indulgence leaves a clue" />

@@ -17,6 +17,8 @@ export type EventProps = {
   question_number?: number;
   answer_selected?: string;
   completed?: boolean;
+  cookie?: string;
+  where?: string;
 };
 
 type Ev = { name: EventName; ts: string; source: string } & EventProps;

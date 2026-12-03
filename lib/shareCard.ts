@@ -41,69 +41,112 @@ export async function drawShareCard(result: Result, cookie: Cookie): Promise<HTM
     ]);
   } catch { /* fall back to system fonts */ }
 
+  // ground + case-file art, darkened so nothing competes with the type
   ctx.fillStyle = '#0a0a0a';
   ctx.fillRect(0, 0, W, H);
-  const bg = ctx.createRadialGradient(W / 2, 640, 80, W / 2, 640, 760);
-  bg.addColorStop(0, '#2a1410');
-  bg.addColorStop(1, '#0a0a0a');
-  ctx.fillStyle = bg;
+  try {
+    const art = await loadImg('/case/bg.jpg');
+    const sc = Math.max(W / art.width, H / art.height);
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(art, (W - art.width * sc) / 2, 0, art.width * sc, art.height * sc);
+    ctx.globalAlpha = 1;
+  } catch { /* ignore */ }
+  const shade = ctx.createLinearGradient(0, 0, 0, H);
+  shade.addColorStop(0, 'rgba(10,10,10,.78)');
+  shade.addColorStop(0.45, 'rgba(10,10,10,.55)');
+  shade.addColorStop(1, 'rgba(10,10,10,.96)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W / 2, 560, 60, W / 2, 560, 640);
+  glow.addColorStop(0, 'rgba(232,80,58,.28)');
+  glow.addColorStop(1, 'rgba(232,80,58,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+  const vig = ctx.createRadialGradient(W / 2, H / 2, 380, W / 2, H / 2, 900);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,.6)');
+  ctx.fillStyle = vig;
   ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = 'rgba(201,164,92,.55)';
   ctx.lineWidth = 3;
   ctx.strokeRect(36, 36, W - 72, H - 72);
+  ctx.strokeStyle = 'rgba(201,164,92,.22)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(52, 52, W - 104, H - 104);
 
-  // band 1: logo + case label (y 70-190)
+  // band 1: logo + file label (y 80-200)
   try {
     const logo = await loadImg('/case/logo.webp');
-    const lh = 64, lw = (logo.width / logo.height) * lh;
-    ctx.drawImage(logo, (W - lw) / 2, 78, lw, lh);
+    const lh = 60, lw = (logo.width / logo.height) * lh;
+    ctx.drawImage(logo, (W - lw) / 2, 84, lw, lh);
   } catch { /* ignore */ }
   ctx.fillStyle = '#c9a45c';
-  ctx.font = '500 26px "IBM Plex Mono", monospace';
+  ctx.font = '500 24px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('C A S E   C L O S E D', W / 2, 190);
+  ctx.fillText(`${COPY.caseNumber}  ·  CLASSIFIED`, W / 2, 190);
 
-  // band 2: cookie on tile (y 230-740)
-  const tile = 470;
-  const tx = (W - tile) / 2, ty = 230;
+  // band 2: polaroid with the evidence (y 230-800). The stamp overlaps only the polaroid corner, by design.
+  const tile = 460;
+  const ty = 262;
   ctx.save();
-  ctx.translate(W / 2, ty + tile / 2);
+  ctx.translate(W / 2, ty + tile / 2 + 20);
   ctx.rotate((-2.5 * Math.PI) / 180);
+  ctx.shadowColor = 'rgba(0,0,0,.65)';
+  ctx.shadowBlur = 40;
+  ctx.shadowOffsetY = 18;
   ctx.fillStyle = '#f1e7d0';
-  ctx.fillRect(-tile / 2 - 22, -tile / 2 - 22, tile + 44, tile + 92);
-  ctx.fillStyle = '#16110d';
+  ctx.fillRect(-tile / 2 - 24, -tile / 2 - 24, tile + 48, tile + 108);
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = 'rgba(201,164,92,.75)';
+  ctx.fillRect(-90, -tile / 2 - 40, 180, 40);
+  const bgT = ctx.createRadialGradient(0, -40, 20, 0, 0, tile * 0.7);
+  bgT.addColorStop(0, '#2a1d14');
+  bgT.addColorStop(1, '#120d09');
+  ctx.fillStyle = bgT;
   ctx.fillRect(-tile / 2, -tile / 2, tile, tile);
   try {
     const img = await loadImg(cookie.img);
     ctx.drawImage(img, -tile / 2 + 24, -tile / 2 + 24, tile - 48, tile - 48);
   } catch { /* ignore */ }
   ctx.fillStyle = '#3a2f22';
-  ctx.font = '500 22px "IBM Plex Mono", monospace';
+  ctx.font = '500 21px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(cookie.flavor.toUpperCase(), 0, tile / 2 + 44);
+  ctx.fillText(`EXHIBIT A  ·  ${cookie.flavor.toUpperCase()}`, 0, tile / 2 + 50);
+  ctx.font = 'italic 400 26px "Source Serif 4", Georgia, serif';
+  ctx.fillText(cookie.name, 0, tile / 2 + 77);
+  // red stamp over the polaroid's upper-right corner
+  ctx.save();
+  ctx.translate(tile / 2 - 70, -tile / 2 + 60);
+  ctx.rotate((14 * Math.PI) / 180);
+  ctx.strokeStyle = '#da2f20';
+  ctx.fillStyle = 'rgba(10,10,10,.55)';
+  ctx.lineWidth = 6;
+  ctx.fillRect(-120, -34, 240, 68);
+  ctx.strokeRect(-120, -34, 240, 68);
+  ctx.fillStyle = '#da2f20';
+  ctx.font = '900 34px "Inter Tight", Arial Black, sans-serif';
+  ctx.fillText('CASE CLOSED', 0, 12);
+  ctx.restore();
   ctx.restore();
 
-  // band 3: name (y 800+)
+  // band 3: name (y 860+)
   ctx.fillStyle = '#b8b2a8';
-  ctx.font = '500 26px "IBM Plex Mono", monospace';
+  ctx.font = '500 24px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('Y O U   A R E', W / 2, 835);
+  ctx.fillText('Y O U   A R E', W / 2, 905);
   ctx.fillStyle = '#f5f1ea';
-  ctx.font = '900 104px "Inter Tight", Arial Black, sans-serif';
-  const end1 = wrap(ctx, result.name.toUpperCase(), W / 2, 945, W - 160, 104);
+  let fs = 112;
+  do { ctx.font = `900 ${fs}px "Inter Tight", Arial Black, sans-serif`; fs -= 4; } while (ctx.measureText(result.name.toUpperCase()).width > W - 140 && fs > 48);
+  const end1 = wrap(ctx, result.name.toUpperCase(), W / 2, 1015, W - 140, 108);
   ctx.fillStyle = '#e8503a';
   ctx.font = 'italic 400 44px "Source Serif 4", Georgia, serif';
-  const end2 = wrap(ctx, result.short, W / 2, end1 + 18, W - 220, 54);
+  const end2 = wrap(ctx, result.short, W / 2, end1 + 10, W - 200, 52);
 
-  // band 4: match
-  ctx.fillStyle = '#f5f1ea';
-  ctx.font = '600 38px "Inter Tight", Arial, sans-serif';
-  wrap(ctx, `Your match: ${cookie.name}`, W / 2, Math.max(end2 + 30, 1170), W - 160, 46);
-
-  // footer
+  // footer (own band)
   ctx.fillStyle = '#c9a45c';
-  ctx.font = '500 26px "IBM Plex Mono", monospace';
+  ctx.font = '500 24px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(`WHICH CRUMB ARE YOU?  ·  ${COPY.tagline.toUpperCase()}`, W / 2, H - 78);
+  ctx.fillText(`WHICH CRUMB ARE YOU?  ·  ${COPY.tagline.toUpperCase()}`, W / 2, H - 84);
+  void end2;
   return cv;
 }

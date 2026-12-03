@@ -58,10 +58,10 @@ async function run() {
         await p.waitForSelector('.ans'); 
         if (i === 0) await overlapCheck(p, tag + ' q1');
         if (i === 0 && pers === 'firstBite') await p.screenshot({ path: `qa/out/${tag0}-q1.png` });
-        await p.locator('.ans').nth(idx).click(); await p.waitForTimeout(250);
-        if (await p.locator('text=Bonus clue').count()) { check(i === 2, `${tag}: follow-up after wrong question`); await overlapCheck(p, tag + ' follow'); await p.locator('.ans').first().click(); await p.waitForTimeout(250); }
+        await p.locator('.ans').nth(idx).click(); await p.waitForTimeout(700);
+        if (await p.locator('text=Bonus clue').count()) { check(i === 2, `${tag}: follow-up after wrong question`); await overlapCheck(p, tag + ' follow'); await p.locator('.ans').first().click(); await p.waitForTimeout(700); }
       }
-      await p.waitForSelector('.stamp', { timeout: 8000 });
+      await p.waitForSelector('.stamp', { timeout: 12000 });
       const title = (await p.locator('h1').innerText()).toUpperCase();
       check(title.includes(NAMES[pers]), `${tag}: expected ${NAMES[pers]} got ${title}`);
       await p.waitForTimeout(900);
@@ -92,7 +92,7 @@ async function run() {
   // back button + demo reset + no-follow path (mixed answers) at phone size
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage(); await p.goto(BASE + '/quiz'); await p.click('text=Open the case file');
-  await p.locator('.ans').nth(0).click(); await p.locator('.ans').nth(1).click(); await p.locator('.ans').nth(2).click();
+  for (const n of [0, 1, 2]) { await p.locator('.ans').nth(n).click(); await p.waitForTimeout(700); }
   check(!(await p.locator('text=Bonus clue').count()), 'mixed answers should skip follow-up');
   check((await p.locator('text=Clue 4 of 6').count()) === 1, 'reaches Q4 without follow-up');
   await p.click('text=← Back'); check((await p.locator('text=Clue 3 of 6').count()) === 1, 'back goes to Q3');
