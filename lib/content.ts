@@ -134,21 +134,21 @@ export const RESULTS: Record<P, Result> = {
   },
 };
 
-export type Cookie = { id: string; name: string; flavor: string; notes: string; img: string };
+export type Cookie = { id: string; name: string; flavor: string; notes: string; img: string; status: "current-menu" | "limited" | "retired" };
 
 export const COOKIES: Record<string, Cookie> = {
-  og: { id: 'og', name: 'The O.G.', flavor: 'Chocolate Chip', img: '/cookies/og.webp', notes: 'Dark, milk, and rich chocolate folded into caramelized-butter dough, finished with Maldon sea salt.' },
-  birthday: { id: 'birthday', name: 'Everything But The Candles', flavor: 'Birthday Cake', img: '/cookies/birthday.webp', notes: 'Cake-batter dough, vanilla frosting, confetti, and sprinkles. The party is already inside the box.' },
-  madonna: { id: 'madonna', name: 'The Madonna', flavor: 'Peanut Butter', img: '/cookies/madonna.webp', notes: 'Natural peanut butter, peanut butter cups, milk chocolate, and a deliberate hit of sea salt.' },
-  lemon: { id: 'lemon', name: 'When Life Gives You Lemons', flavor: 'Lemon Bar', img: '/cookies/lemon.webp', notes: 'Bright lemon zest, silky lemon filling, and vanilla bean in a powdered-sugar crinkle cookie.' },
-  lava: { id: 'lava', name: 'The Floor Is Lava', flavor: 'Chocolate Lava', img: '/cookies/lava.webp', notes: 'Three kinds of chocolate surround a molten ganache center, with just enough espresso to deepen the finish.' },
-  macadamia: { id: 'macadamia', name: 'Maca Damn Ia', flavor: 'Salted Caramel Macadamia', img: '/cookies/macadamia.webp', notes: 'Toasted macadamias, caramelized butter, salted caramel, and thick white-chocolate pieces.' },
-  'james-dean': { id: 'james-dean', name: 'The James Dean', flavor: 'Cookies & Cream Milkshake', img: '/cookies/james-dean.webp', notes: 'Malted milk, cocoa, white and semisweet chocolate, plus unapologetically large cookie pieces.' },
-  velvet: { id: 'velvet', name: 'What The Velvet', flavor: 'Red Velvet', img: '/cookies/velvet.webp', notes: 'A tangy cocoa base with buttermilk and an extra-smooth house-made cream cheese frosting.' },
-  muffin: { id: 'muffin', name: 'Not Today Mr. Muffin Man', flavor: 'Blueberry Muffin', img: '/cookies/muffin.webp', notes: 'Wild blueberries, blueberry purée, and a generous streusel crown, far from an ordinary muffin top.' },
-  netflix: { id: 'netflix', name: 'Netflix And Crunch', flavor: 'Cinnamon Toast Crunch', img: '/cookies/netflix.webp', notes: 'Cinnamon streusel, graham crunch, vanilla-milk swirl, and a soft cinnamon-bun center.' },
-  smores: { id: 'smores', name: 'S’mores Sans Campfire', flavor: 'S’mores', img: '/cookies/smores.webp', notes: 'Graham-cookie dough, soft milk chocolate, toasted marshmallow, and no firewood required.' },
-  donkey: { id: 'donkey', name: 'Donkey Kong', flavor: 'Banana Cream Pie', img: '/cookies/donkey.webp', notes: 'Real banana, vanilla wafers, marshmallow, pudding, and white chocolate in one extravagant bite.' },
+  og: { id: 'og', name: 'The O.G.', flavor: 'Chocolate Chip', img: '/cookies/og.webp', status: 'current-menu', notes: 'Dark, milk, and rich chocolate folded into caramelized-butter dough, finished with Maldon sea salt.' },
+  birthday: { id: 'birthday', name: 'Everything But The Candles', flavor: 'Birthday Cake', img: '/cookies/birthday.webp', status: 'current-menu', notes: 'Cake-batter dough, vanilla frosting, confetti, and sprinkles. The party is already inside the box.' },
+  madonna: { id: 'madonna', name: 'The Madonna', flavor: 'Peanut Butter', img: '/cookies/madonna.webp', status: 'current-menu', notes: 'Natural peanut butter, peanut butter cups, milk chocolate, and a deliberate hit of sea salt.' },
+  lemon: { id: 'lemon', name: 'When Life Gives You Lemons', flavor: 'Lemon Bar', img: '/cookies/lemon.webp', status: 'current-menu', notes: 'Bright lemon zest, silky lemon filling, and vanilla bean in a powdered-sugar crinkle cookie.' },
+  lava: { id: 'lava', name: 'The Floor Is Lava', flavor: 'Chocolate Lava', img: '/cookies/lava.webp', status: 'current-menu', notes: 'Three kinds of chocolate surround a molten ganache center, with just enough espresso to deepen the finish.' },
+  macadamia: { id: 'macadamia', name: 'Maca Damn Ia', flavor: 'Salted Caramel Macadamia', img: '/cookies/macadamia.webp', status: 'current-menu', notes: 'Toasted macadamias, caramelized butter, salted caramel, and thick white-chocolate pieces.' },
+  'james-dean': { id: 'james-dean', name: 'The James Dean', flavor: 'Cookies & Cream Milkshake', img: '/cookies/james-dean.webp', status: 'current-menu', notes: 'Malted milk, cocoa, white and semisweet chocolate, plus unapologetically large cookie pieces.' },
+  velvet: { id: 'velvet', name: 'What The Velvet', flavor: 'Red Velvet', img: '/cookies/velvet.webp', status: 'current-menu', notes: 'A tangy cocoa base with buttermilk and an extra-smooth house-made cream cheese frosting.' },
+  muffin: { id: 'muffin', name: 'Not Today Mr. Muffin Man', flavor: 'Blueberry Muffin', img: '/cookies/muffin.webp', status: 'current-menu', notes: 'Wild blueberries, blueberry purée, and a generous streusel crown, far from an ordinary muffin top.' },
+  netflix: { id: 'netflix', name: 'Netflix And Crunch', flavor: 'Cinnamon Toast Crunch', img: '/cookies/netflix.webp', status: 'current-menu', notes: 'Cinnamon streusel, graham crunch, vanilla-milk swirl, and a soft cinnamon-bun center.' },
+  smores: { id: 'smores', name: 'S’mores Sans Campfire', flavor: 'S’mores', img: '/cookies/smores.webp', status: 'current-menu', notes: 'Graham-cookie dough, soft milk chocolate, toasted marshmallow, and no firewood required.' },
+  donkey: { id: 'donkey', name: 'Donkey Kong', flavor: 'Banana Cream Pie', img: '/cookies/donkey.webp', status: 'current-menu', notes: 'Real banana, vanilla wafers, marshmallow, pudding, and white chocolate in one extravagant bite.' },
 };
 
 // Which cookie each personality gets, chosen by the answer to Q1 (index 0..3):

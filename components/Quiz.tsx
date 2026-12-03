@@ -194,15 +194,21 @@ export default function Quiz() {
 
   const copy = async () => {
     const url = shareUrl();
-    try { await navigator.clipboard.writeText(url); }
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; }
     catch {
       const ta = document.createElement('textarea');
-      ta.value = url; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); } catch { /* ignore */ }
+      ta.value = url; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
       ta.remove();
     }
-    track('result_link_copied', { result_type: res?.p });
-    flash('Link copied');
+    if (ok) { track('result_link_copied', { result_type: res?.p }); flash('Link copied'); return; }
+    if (typeof navigator.share === 'function') {
+      try { await navigator.share({ title: COPY.title, url }); return; } catch { /* cancelled */ }
+    }
+    try { window.prompt('Copy this link', url); } catch { /* ignore */ }
+    flash('Couldn’t copy. Long-press the link to copy it.');
   };
 
   const share = async () => {

@@ -20,3 +20,10 @@ All copy/mappings live in `lib/content.ts`. Tests: `npm test` (scoring), `qa/qa.
 ## Dec 3 revision (case-file dossier)
 - New: skippable envelope intro (first visit per session), envelope reveal replacing the old analyzing screen, three-cookie result (edit `TRIO` in `lib/content.ts`), store-locator CTA primary / Goldbelly secondary, soft off-by-default sound, no fog.
 - Videos live in `public/video` (AI-generated, silent). Stills in `public/reference` are the fallback/poster. QA: `qa/qa.js`.
+
+## v2 hardening (code pass)
+- Entry animations (`rise`, `tabslide`) now start at opacity .45, so controls never look unavailable mid-transition.
+- Copy link: reports real clipboard result; falls back to share sheet, then a prompt with the URL, then an honest toast.
+- `COOKIES[*].status` added; `lib/content.test.ts` fails if any recommended cookie lacks name/flavor/image file/current-menu status.
+- `qa/v2.js`: iPhone 14, SE-size, Pixel 7 (Chromium emulation) + landscape; keyboard-only journey, focus, 44px targets, overflow, trio hierarchy, sound off by default.
+- NOT done: real iPhone Safari / real Android Chrome / WebKit runs (unavailable here), Lighthouse, new Veo 3.1 arrival/opening clips (budget decision pending). Do not claim "works on every iPhone" until a real-device pass.
