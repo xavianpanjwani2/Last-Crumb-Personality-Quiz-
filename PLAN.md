@@ -67,3 +67,12 @@ Cinematic contract: base CSS = end state; failsafe timer always finishes; tap/Es
 Video plan (ElevenLabs, Veo 3.1 Fast, 4s, 1080p, audio off ~2,424 credits/clip): intro 16:9 + 9:16, reveal 16:9 + 9:16,
 envelope->Exhibit A 16:9. Start/end frames = the reference stills. Credit cap raised to 60,000 total (32,571 used at start of this phase).
 Videos are an enhancement only: stills stay as poster/fallback.
+
+### Video phase (done Dec 3)
+3 clips generated with Veo 3.1 Fast, 4s, 1080p, silent, start+end frames = reference stills (ElevenLabs flow 1nQSuugTb3sYwwDBMhqG):
+intro (crumpled -> landed), reveal (sealed -> open card), transition (open card -> Exhibit A on NY plate). 3 x 2,424 = 7,272 credits
+(account ~39,840 used of the 60,000 cap, 131,000 plan limit). Encoded to `public/video/{intro,reveal,transition}-{md,sm}-v1.mp4` (1.7MB total).
+Wiring: `components/Cinematic.tsx` plays clips only if ready within ~0.7–0.9s (not reduced-motion, not save-data); otherwise the still timeline.
+Reveal clip is prefetched after clue 3. Mobile uses the same 16:9 clips in the 128vw frame (no separate 9:16 generated); transition clip is desktop-only.
+To refresh a clip: re-encode to a new `-v2` name, update `clipSrc` (cache is immutable).
+Known: reveal clip has a brief red drip/odd flap edge mid-open (visible only at 1x; clip plays 2.5x).

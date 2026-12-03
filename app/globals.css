@@ -229,6 +229,7 @@ h1:focus, h2:focus { outline: none; }
 .i-open { opacity: 1; }
 .cine-text { position: absolute; left: 0; right: 0; text-align: center; font-size: clamp(13px, 3.6vw, 20px); letter-spacing: .3em; text-shadow: 0 2px 12px #000; padding: 0 16px; }
 .intro .cine-text { bottom: max(12vh, 48px); }
+@media (min-width: 700px) { .intro .cine-text { bottom: 3vh; } }
 .reveal .cine-text { top: max(14vh, 72px); }
 .cine-skip { position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); min-height: 44px; min-width: 64px; padding: 0 16px;
   background: rgba(10,10,10,.7); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 14px; cursor: pointer; z-index: 2; }
@@ -268,6 +269,25 @@ h1:focus, h2:focus { outline: none; }
 .reveal .r-text { opacity: 0; }
 .reveal .r-sealed { opacity: 0; }
 .reveal .r-pulse { opacity: 0; }
+
+/* ---- clip (video) layer ---- */
+.clip { opacity: 0; transition: opacity .25s linear; background: #060606; }
+.clip.on { opacity: 1; }
+.w-plate { opacity: 1; transition: opacity .25s linear; animation: fade .3s both; }
+.w-plate.gone { opacity: 0; }
+.v-open { opacity: 0; transition: opacity .3s linear; }
+.v-open.on { opacity: 1; }
+.v-pulse { animation: vpulse .6s ease-out both; }
+.v-text { opacity: 0; transition: opacity .3s linear; }
+.v-text.on { opacity: 1; }
+.v-vtext { transition: opacity .25s linear; }
+.v-vtext.on { opacity: 1; }
+.v-vtext.off { opacity: 0; }
+.v-stamp { opacity: 0; transform: translate(-50%, -50%) rotate(-6deg) scale(1.9); transition: transform .22s cubic-bezier(.2,1.2,.3,1), opacity .12s linear; }
+.v-stamp.on { opacity: 1; transform: translate(-50%, -50%) rotate(-6deg) scale(1); }
+.cine.leaving { opacity: 0; transition: opacity .24s linear; }
+.cine:not(.still) { animation: none; }
+@keyframes vpulse { 0% { opacity: .9; transform: scale(.7); } 100% { opacity: 0; transform: scale(2.4); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -7,7 +7,7 @@ import {
 import { cookieFor, shouldFollowUp, winner, type Follow } from '../lib/scoring';
 import { track } from '../lib/events';
 import { play, setSound } from '../lib/sound';
-import { Intro, Reveal } from './Cinematic';
+import { Intro, Reveal, canVideo, clipSrc, CLIPS } from './Cinematic';
 import { drawShareCard } from '../lib/shareCard';
 
 type Step = 'boot' | 'intro' | 'landing' | 'q' | 'follow' | 'reveal' | 'result';
@@ -231,6 +231,10 @@ export default function Quiz() {
   return (
     <main className={`stage ${step === 'boot' ? 'boot' : ''} ${arrive ? 'arrive' : ''}`} data-step={step}>
       <div className="bg" aria-hidden="true" />
+      {step === 'q' && qi >= 2 && canVideo() && (
+        // warm the cache for the reveal clip while the visitor answers; never blocks anything
+        <video hidden muted playsInline preload="auto" src={clipSrc(CLIPS.reveal)} aria-hidden="true" />
+      )}
       {step === 'intro' && <Intro caseNumber={COPY.caseNumber} onDone={introDone} />}
       {step === 'reveal' && <Reveal onDone={revealDone} />}
       <header className="top">

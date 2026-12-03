@@ -16,3 +16,7 @@ All copy/mappings live in `lib/content.ts`. Tests: `npm test` (scoring), `qa/qa.
 - Cookie photos upscaled 2x with ElevenLabs Topaz (about 32,600 of the 40,000 credit cap used).
 - I could not read Claude `/usage` from inside the session; check it yourself.
 - Deploy flow: see PLAN.md (create_deployment with target production).
+
+## Dec 3 revision (case-file dossier)
+- New: skippable envelope intro (first visit per session), envelope reveal replacing the old analyzing screen, three-cookie result (edit `TRIO` in `lib/content.ts`), store-locator CTA primary / Goldbelly secondary, soft off-by-default sound, no fog.
+- Videos live in `public/video` (AI-generated, silent). Stills in `public/reference` are the fallback/poster. QA: `qa/qa.js`.
