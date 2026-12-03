@@ -229,7 +229,7 @@ export default function Quiz() {
         </button>
         <span className="mono case-no">{COPY.caseNumber}</span>
         <button className="sound" aria-pressed={soundOn} onClick={toggleSound}>
-          <span aria-hidden="true">{soundOn ? '♪' : '♪̸'}</span> Sound {soundOn ? 'on' : 'off'}
+          Sound: {soundOn ? 'on' : 'off'}
         </button>
       </header>
 

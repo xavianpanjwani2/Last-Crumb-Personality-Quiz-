@@ -30,7 +30,7 @@ Flavor names: O.G.=Chocolate Chip; Everything But The Candles=Birthday Cake; Mad
 
 ## Timeline (ET) and status  (update status lines as you go)
 - [ ] 12:30AM Phase1 finish: Goldbelly cookies (optional), SFX/music (optional, cap 3,000 credits), first Vercel deploy
-- [ ] 12:30-2:00 scaffold /quiz, content.ts, scoring tests
+- [x] 12:30-2:00 scaffold /quiz, content.ts, scoring tests (DONE 12:20AM, 7 tests pass, build passes)
 - [ ] 2:00-3:30 all screens, motion, share card, sound toggle
 - [ ] 3:30-4:30 Playwright QA at 360x640, 390x844, 768x1024, 1440x900; fix
 - [ ] 4:30 feature freeze
