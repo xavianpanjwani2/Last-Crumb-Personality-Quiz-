@@ -43,3 +43,9 @@ If primary session is not progressing, a backup fresh session reads this file + 
 2. Never leave the live URL broken. Last good build must stay live.
 3. If Vercel project is not Git-linked, deploy with create_deployment (files) or gitSource.
 4. Write HANDOFF.md with live link and what is missing.
+
+## Vercel link status (verified 12:05AM)
+- Project last-crumb-which-crumb IS linked to github xavianpanjwani2/Last-Crumb-Personality-Quiz-. Every push deploys automatically (no connector needed).
+- Production branch is `main`; we only push claude/magical-wozniak-a3o5yh, so pushes create PREVIEW deployments (public, SSO off). Preview URL pattern: last-crumb-which-crumb-git-<branch>-xavianpanjwani1-8361s-projects.vercel.app
+- To make the live URL (last-crumb-which-crumb.vercel.app) serve the build: promote a good preview deployment with Vercel request_promote / promote, or ask via connector. If no connector available, the preview URL for the branch is the fallback live link.
+- Latest deployment is ERROR only because the repo has no Next.js app yet. It should go green once /quiz app (package.json, app/) is pushed.
