@@ -2,15 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  COPY, COOKIES, FOLLOW_UP, shopLink, FOLLOW_UP_OPTIONS, QUESTIONS, RESULTS, type P,
+  COPY, COOKIES, FOLLOW_UP, shopLink, FOLLOW_UP_OPTIONS, QUESTIONS, RESULTS, TRIO_COPY, trioFor, type P,
 } from '../lib/content';
 import { cookieFor, shouldFollowUp, winner, type Follow } from '../lib/scoring';
 import { track } from '../lib/events';
-import { play, setSound, setIntensity } from '../lib/sound';
+import { play, setSound } from '../lib/sound';
+import { Intro, Reveal } from './Cinematic';
 import { drawShareCard } from '../lib/shareCard';
 
-type Step = 'landing' | 'q' | 'follow' | 'analyzing' | 'result';
+type Step = 'boot' | 'intro' | 'landing' | 'q' | 'follow' | 'reveal' | 'result';
 const KEY = 'lc_quiz_v1';
+const INTRO_KEY = 'lc_intro_seen';
 const VALID: P[] = ['firstBite', 'connoisseur', 'showstopper', 'host'];
 
 function XMark({ draw = true }: { draw?: boolean }) {
@@ -61,7 +63,8 @@ function Visual({ cookieId, label, tag }: { cookieId: string; label: string; tag
 }
 
 export default function Quiz() {
-  const [step, setStep] = useState<Step>('landing');
+  const [step, setStep] = useState<Step>('boot');
+  const [arrive, setArrive] = useState(false);
   const [answers, setAnswers] = useState<number[]>([]);
   const [follow, setFollow] = useState<Follow>(null);
   const [followShown, setFollowShown] = useState(false);
@@ -70,9 +73,7 @@ export default function Quiz() {
   const [soundOn, setSoundOn] = useState(false);
   const [toast, setToast] = useState('');
   const [card, setCard] = useState<string | null>(null);
-  const [typed, setTyped] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
-  const stageRef = useRef<HTMLElement>(null);
   const press = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hydrated = useRef(false);
   const headRef = useRef<HTMLHeadingElement>(null);
@@ -95,9 +96,14 @@ export default function Quiz() {
           setFollowShown(!!saved.followShown);
           setStep(saved.step === 'follow' ? 'follow' : 'q');
           if (saved.step === 'follow') setFollowFor(saved.followFor ?? null);
+        } else if (!sessionStorage.getItem(INTRO_KEY)) {
+          setStep('intro');
+        } else {
+          setStep('landing');
         }
       }
-    } catch { /* ignore */ }
+    } catch { setStep((s0) => (s0 === 'boot' ? 'landing' : s0)); }
+    setStep((s0) => (s0 === 'boot' ? 'landing' : s0));
     hydrated.current = true;
   }, []);
 
@@ -127,9 +133,7 @@ export default function Quiz() {
     const p = winner(a, f);
     const cookie = cookieFor(p, a);
     setRes({ p, cookie });
-    setTyped(0);
-    setStep('analyzing');
-    play('tension');
+    setStep('reveal');
     track('quiz_completed', { result_type: p, completed: true });
   }, []);
 
@@ -172,24 +176,23 @@ export default function Quiz() {
     if (evt) track('quiz_restarted', { result_type: res?.p });
     setAnswers([]); setFollow(null); setFollowShown(false); setFollowFor(null); setRes(null); setCard(null);
     try { window.history.replaceState(null, '', window.location.pathname); sessionStorage.removeItem(KEY); } catch { /* ignore */ }
+    setArrive(false);
     setStep('landing');
   }, [res]);
 
-  // analyzing beat -> result
-  useEffect(() => {
-    if (step !== 'analyzing') return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const t1 = setInterval(() => { setTyped((n) => n + 1); play('key'); }, reduce ? 200 : 900);
-    const t2 = setTimeout(() => {
-      setStep('result');
-      play('reveal');
-      if (res) {
-        track('result_viewed', { result_type: res.p });
-        try { window.history.replaceState(null, '', `?r=${res.p}&c=${res.cookie}`); } catch { /* ignore */ }
-      }
-    }, reduce ? 800 : 3200);
-    return () => { clearInterval(t1); clearTimeout(t2); };
-  }, [step, res]);
+  const revealDone = useCallback(() => {
+    setStep('result');
+    if (res) {
+      track('result_viewed', { result_type: res.p });
+      try { window.history.replaceState(null, '', `?r=${res.p}&c=${res.cookie}`); } catch { /* ignore */ }
+    }
+  }, [res]);
+
+  const introDone = useCallback(() => {
+    try { sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* ignore */ }
+    setArrive(true);
+    setStep('landing');
+  }, []);
 
   const shareUrl = () => (typeof window === 'undefined' ? '' : `${window.location.origin}/quiz${res ? `?r=${res.p}&c=${res.cookie}` : ''}`);
 
@@ -219,26 +222,17 @@ export default function Quiz() {
   const toggleSound = () => { const n = !soundOn; setSoundOn(n); setSound(n); if (n) play('tap'); };
 
   const qi = answers.length;
-  useEffect(() => { setIntensity(step === 'analyzing' || step === 'result' ? 6 : answers.length); }, [step, answers.length]);
-  const onMove = (e: React.PointerEvent) => {
-    const el = stageRef.current;
-    if (!el) return;
-    el.style.setProperty('--mx', `${e.clientX}px`);
-    el.style.setProperty('--my', `${e.clientY}px`);
-  };
   const q = QUESTIONS[Math.min(qi, 5)];
   const R = res ? RESULTS[res.p] : null;
   const C = res ? COOKIES[res.cookie] : null;
-  const visualCookie = (step === 'result' || step === 'analyzing') && C ? C.id : step === 'q' ? Object.keys(COOKIES)[(qi * 2 + 1) % 12] : 'og';
-  const lines = ['Cross-referencing the clues…', 'Checking the flavor files…', 'Match found.'];
+  const visualCookie = step === 'result' && C ? C.id : step === 'q' ? Object.keys(COOKIES)[(qi * 2 + 1) % 12] : 'og';
+  const trio = res ? trioFor(res.cookie) : [];
 
   return (
-    <main className="stage" data-step={step} ref={stageRef} onPointerMove={onMove}>
+    <main className={`stage ${step === 'boot' ? 'boot' : ''} ${arrive ? 'arrive' : ''}`} data-step={step}>
       <div className="bg" aria-hidden="true" />
-      <div className="fog" aria-hidden="true"><i /><i /><i /></div>
-      <div className="lamp" aria-hidden="true" />
-      <div className="dust" aria-hidden="true">{Array.from({ length: 14 }).map((_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>
-      {step === 'result' && <div className="flash" aria-hidden="true" />}
+      {step === 'intro' && <Intro caseNumber={COPY.caseNumber} onDone={introDone} />}
+      {step === 'reveal' && <Reveal onDone={revealDone} />}
       <header className="top">
         <button
           className="logo-btn"
@@ -249,13 +243,13 @@ export default function Quiz() {
           <img src="/case/logo.webp" alt="Last Crumb" width={140} height={31} />
         </button>
         <span className="mono case-no">{COPY.caseNumber}</span>
-        <button className={`sound ${!soundOn && step === 'landing' ? 'nudge' : ''}`} aria-pressed={soundOn} onClick={toggleSound}>
+        <button className={`sound ${!soundOn && step === 'landing' && !arrive ? 'nudge' : ''}`} aria-pressed={soundOn} onClick={toggleSound}>
           Sound: {soundOn ? 'on' : 'off'}
         </button>
       </header>
 
       <div className="frame">
-        <section className="panel" key={`${step}-${qi}`} aria-live="polite">
+        <section className="panel" key={`${step}-${qi}`} aria-live="polite" hidden={step === 'boot' || step === 'intro' || step === 'reveal'}>
           {step === 'landing' && (
             <>
               <XMark />
@@ -304,38 +298,53 @@ export default function Quiz() {
             </>
           )}
 
-          {step === 'analyzing' && (
-            <>
-              <XMark />
-              <p className="mono gold">Evidence under review</p>
-              <h1 className="h2" ref={headRef} tabIndex={-1}>Analyzing the evidence…</h1>
-              <ul className="typed" aria-live="polite">
-                {lines.map((l, i) => <li key={l} className={typed > i ? 'on' : ''}>{l}</li>)}
-              </ul>
-            </>
-          )}
-
           {step === 'result' && R && C && res && (
             <>
               <div className="stamp" aria-hidden="true">Case closed</div>
               <p className="mono gold">You are</p>
               <h1 className="h1" ref={headRef} tabIndex={-1}>{R.name}</h1>
               <p className="body desc">{R.description}</p>
-              <div className="match">
-                <p className="mono gold">Your match</p>
-                <h2 className="match-name">{C.name}</h2>
-                <p className="serif flavor">{C.flavor}</p>
-                <p className="body why"><strong>Why this fits you.</strong> {R.why}</p>
-                <p className="proof"><span className="mono gold">The proof</span> {C.notes}</p>
+              <section className="casefile" aria-labelledby="cf-h">
+                <h2 id="cf-h" className="mono gold cf-title">{TRIO_COPY.heading}</h2>
+                <article className="match primary">
+                  <p className="mono gold">{TRIO_COPY.roles[0]}</p>
+                  <h3 className="match-name">{C.name}</h3>
+                  <p className="serif flavor">{C.flavor}</p>
+                  <p className="proof"><span className="mono gold">The proof</span> {C.notes}</p>
+                </article>
+                <div className="minis">
+                  {[1, 2].map((i) => {
+                    const m = COOKIES[trio[i]];
+                    return (
+                      <article className="mini" key={m.id}>
+                        <img src={`/cookies/thumb/${m.id}.webp`} alt="" width={72} height={72} loading="lazy" />
+                        <div>
+                          <p className="mono gold">{TRIO_COPY.roles[i]}</p>
+                          <h3 className="mini-name">{m.name}</h3>
+                          <p className="serif mini-flavor">{m.flavor}</p>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+              <div className="whyfit">
+                <p className="mono gold">Why these fit you</p>
+                <ul>
+                  <li><strong>{C.flavor}.</strong> {R.why}</li>
+                  <li><strong>{COOKIES[trio[1]].flavor}.</strong> {TRIO_COPY.why[1]}</li>
+                  <li><strong>{COOKIES[trio[2]].flavor}.</strong> {TRIO_COPY.why[2]}</li>
+                </ul>
               </div>
-              <ul className="tags" aria-label="Best for">
-                {R.bestFor.map((b) => <li key={b}>{b}</li>)}
+              <ul className="framing" aria-label="Ways to take it home">
+                {TRIO_COPY.framing.map((f) => <li key={f.t}><strong>{f.t}</strong><span>{f.d}</span></li>)}
               </ul>
-              <a className="cta" href={shopLink(res.cookie)} target="_blank" rel="noopener noreferrer" onClick={() => track('store_cta_clicked', { result_type: res.p, cookie: res.cookie })}>
-                {R.cta} <span aria-hidden="true">→</span>
+              <a className="cta" href={COPY.storeUrl} target="_blank" rel="noopener noreferrer" onClick={() => track('store_cta_clicked', { result_type: res.p, where: 'store_locator' })}>
+                {COPY.storeCta} <span aria-hidden="true">→</span>
               </a>
-              <a className="text-link" href={COPY.storeUrl} target="_blank" rel="noopener noreferrer" onClick={() => track('store_cta_clicked', { result_type: res.p, where: 'store_locator' })}>
-                {COPY.storeCta}
+              <a className="cta-2" href={shopLink(res.cookie)} target="_blank" rel="noopener noreferrer" onClick={() => track('store_cta_clicked', { result_type: res.p, cookie: res.cookie, where: 'shop_online' })}>
+                <span className="mono">Shop online</span>
+                <b>{R.cta} →</b>
               </a>
               <div className="row">
                 <button className="ghost" onClick={share}>Share my result</button>
@@ -347,14 +356,16 @@ export default function Quiz() {
           )}
         </section>
 
-        {step !== 'q' && step !== 'follow' ? (
-          <Visual
-            cookieId={visualCookie}
-            tag={step === 'result' && C ? `EXHIBIT A · ${C.name.toUpperCase()}` : step === 'analyzing' ? 'EXHIBIT A · CLASSIFIED' : 'EXHIBIT A'}
-            label={step === 'result' && C ? C.flavor : step === 'analyzing' ? 'Developing the evidence…' : 'The final clue is the first bite'}
-          />
-        ) : (
-          <Visual cookieId={visualCookie} tag={`CLUE ${Math.min(qi + 1, 6)}`} label="Every indulgence leaves a clue" />
+        {step !== 'boot' && step !== 'intro' && step !== 'reveal' && (
+          step === 'q' || step === 'follow' ? (
+            <Visual cookieId={visualCookie} tag={`CLUE ${Math.min(qi + 1, 6)}`} label="Every indulgence leaves a clue" />
+          ) : (
+            <Visual
+              cookieId={visualCookie}
+              tag={step === 'result' && C ? `EXHIBIT A · ${C.name.toUpperCase()}` : 'EXHIBIT A'}
+              label={step === 'result' && C ? C.flavor : 'The final clue is the first bite'}
+            />
+          )
         )}
       </div>
 

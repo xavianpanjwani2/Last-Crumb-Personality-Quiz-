@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COOKIES, COOKIE_GRID, ORDER, QUESTIONS } from './content';
+import { COOKIES, COOKIE_GRID, ORDER, QUESTIONS, trioFor } from './content';
 import { cookieFor, leader, shouldFollowUp, tally, winner } from './scoring';
 
 const pIdx = (p: string) => (qi: number) => QUESTIONS[qi].answers.findIndex((a) => a.p === p);
@@ -36,6 +36,15 @@ describe('scoring', () => {
 
   it('every grid entry is a real cookie', () => {
     for (const p of ORDER) for (const id of COOKIE_GRID[p]) expect(COOKIES[id]).toBeTruthy();
+  });
+
+  it('every cookie has a valid, distinct three-cookie case file', () => {
+    for (const id of Object.keys(COOKIES)) {
+      const trio = trioFor(id);
+      expect(trio[0]).toBe(id);
+      expect(new Set(trio).size).toBe(3);
+      for (const c of trio) expect(COOKIES[c]).toBeTruthy();
+    }
   });
 
   it('ties break by Q6 then Q1', () => {

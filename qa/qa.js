@@ -1,7 +1,7 @@
 // End-to-end QA. Usage: BASE=http://localhost:3111 node qa/qa.js   (needs playwright available)
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3111';
-const VIEWPORTS = [[360, 640], [390, 844], [768, 1024], [1440, 900]];
+const VIEWPORTS = [[320, 568], [360, 640], [375, 667], [390, 844], [414, 896], [768, 1024], [1440, 900]];
 const NAMES = { firstBite: 'THE FIRST BITE', connoisseur: 'THE CONNOISSEUR', showstopper: 'THE SHOWSTOPPER', host: 'THE HOST' };
 // answer index per personality (Q1..Q6 all use the same slot order for a pure path)
 const PURE = { firstBite: 1, connoisseur: 0, showstopper: 2, host: 3 };
@@ -49,7 +49,7 @@ async function run() {
       const p = await ctx.newPage();
       const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
       const tag = `${tag0} ${pers}`;
-      await p.goto(BASE + '/quiz'); await p.waitForSelector('text=Open the case file');
+      await p.goto(BASE + '/quiz'); await p.waitForSelector('.cine-skip'); await p.click('.cine-skip'); await p.waitForSelector('text=Open the case file'); await p.waitForTimeout(900);
       check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: horizontal overflow on landing`);
       await overlapCheck(p, tag + ' landing'); await targets(p, tag + ' landing');
       if (pers === 'firstBite') await p.screenshot({ path: `qa/out/${tag0}-landing.png` });
@@ -61,11 +61,18 @@ async function run() {
         await p.locator('.ans').nth(idx).click(); await p.waitForTimeout(700);
         if (await p.locator('text=Bonus clue').count()) { check(i === 2, `${tag}: follow-up after wrong question`); await overlapCheck(p, tag + ' follow'); await p.locator('.ans').first().click(); await p.waitForTimeout(700); }
       }
-      await p.waitForSelector('.stamp', { timeout: 12000 });
+      await p.waitForSelector('.stamp', { timeout: 12000 }); check((await p.locator('.cine').count()) === 0, `${tag}: reveal overlay still present`);
       const title = (await p.locator('h1').innerText()).toUpperCase();
       check(title.includes(NAMES[pers]), `${tag}: expected ${NAMES[pers]} got ${title}`);
-      await p.waitForTimeout(900);
+      await p.waitForTimeout(1200);
       check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: horizontal overflow on result`);
+      check((await p.locator('.match.primary').count()) === 1 && (await p.locator('.mini').count()) === 2, `${tag}: three-cookie case file`);
+      const names = await p.evaluate(() => [...document.querySelectorAll('.match-name, .mini-name')].map(e => e.textContent));
+      check(new Set(names).size === 3, `${tag}: trio not distinct ${names}`);
+      const ctas = await p.evaluate(() => { const a = document.querySelector('a.cta'), b = document.querySelector('a.cta-2'); return { a: a.textContent, b: b.textContent, ah: a.getBoundingClientRect().height, bh: b.getBoundingClientRect().height, ay: a.getBoundingClientRect().y, by: b.getBoundingClientRect().y, ahref: a.href, bhref: b.href }; });
+      check(/Find a Last Crumb store/.test(ctas.a) && /lastcrumb\.com/.test(ctas.ahref), `${tag}: store CTA not primary`);
+      check(/Shop online/.test(ctas.b) && /goldbelly/.test(ctas.bhref) && ctas.ay < ctas.by && ctas.ah >= ctas.bh, `${tag}: online CTA must be secondary`);
+      check(await p.evaluate(() => !document.querySelector('.fog, .lamp, .dust, .flash')), `${tag}: fog layers still present`);
       await overlapCheck(p, tag + ' result'); await targets(p, tag + ' result');
       const img = await p.evaluate(() => { const i = document.querySelector('.cookie'); return i && i.complete && i.naturalWidth; });
       check(img >= 1500, `${tag}: cookie image width ${img}`);
@@ -91,7 +98,7 @@ async function run() {
   }
   // back button + demo reset + no-follow path (mixed answers) at phone size
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-  const p = await ctx.newPage(); await p.goto(BASE + '/quiz'); await p.click('text=Open the case file');
+  const p = await ctx.newPage(); await p.goto(BASE + '/quiz'); await p.waitForSelector('.cine-skip'); await p.click('.cine-skip'); await p.click('text=Open the case file');
   for (const n of [0, 1, 2]) { await p.locator('.ans').nth(n).click(); await p.waitForTimeout(700); }
   check(!(await p.locator('text=Bonus clue').count()), 'mixed answers should skip follow-up');
   check((await p.locator('text=Clue 4 of 6').count()) === 1, 'reaches Q4 without follow-up');
@@ -103,9 +110,26 @@ async function run() {
   await p.waitForSelector('text=Open the case file'); log('demo reset ok');
   // reduced motion
   const rctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-  const rp = await rctx.newPage(); await rp.goto(BASE + '/quiz'); await rp.click('text=Open the case file');
+  const rp = await rctx.newPage(); await rp.goto(BASE + '/quiz'); await rp.waitForSelector('text=Open the case file', { timeout: 6000 }); await rp.click('text=Open the case file');
   for (let i = 0; i < 6; i++) { await rp.waitForSelector('.ans'); await rp.locator('.ans').nth(1).click(); await rp.waitForTimeout(200); if (await rp.locator('text=Bonus clue').count()) await rp.locator('.ans').first().click(); }
   await rp.waitForSelector('.stamp', { timeout: 5000 }); log('reduced-motion path ok');
+  // intro: unskipped durations, mobile <= ~3s, desktop <= ~4.5s; then homepage works
+  for (const [w, h, max] of [[390, 844, 3200], [1440, 900, 4800]]) {
+    const c = await b.newContext({ viewport: { width: w, height: h } }); const q = await c.newPage();
+    const t0 = Date.now(); await q.goto(BASE + '/quiz'); await q.waitForSelector('.cine.intro');
+    await q.waitForSelector('text=Open the case file', { timeout: 8000 }); const dt = Date.now() - t0;
+    check(dt <= max + 1200, `intro ${w}px took ${dt}ms`); log(`intro ${w}px ~${dt}ms incl. load`);
+    await q.screenshot({ path: `qa/out/${w}-after-intro.png` });
+    await q.reload(); await q.waitForTimeout(500); check((await q.locator('.cine.intro').count()) === 0, `intro replays after first view (${w})`);
+    await c.close();
+  }
+  // intro failure: reference images blocked -> homepage still reachable
+  { const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c.newPage();
+    await q.route('**/reference/**', r => r.abort()); await q.goto(BASE + '/quiz');
+    await q.waitForSelector('text=Open the case file', { timeout: 8000 }); log('intro failure fallback ok'); await c.close(); }
+  // tap-through skip
+  { const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c.newPage(); await q.goto(BASE + '/quiz');
+    await q.waitForSelector('.cine.intro'); await q.mouse.click(200, 400); await q.waitForSelector('text=Open the case file', { timeout: 1500 }); log('tap-through skip ok'); await c.close(); }
   await b.close();
   log(fails.length ? `\n${fails.length} FAILURES` : '\nALL CHECKS PASSED');
   process.exit(fails.length ? 1 : 0);

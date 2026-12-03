@@ -160,6 +160,42 @@ export const COOKIE_GRID: Record<P, [string, string, string, string]> = {
   host: ['lemon', 'james-dean', 'smores', 'smores'],
 };
 
+// Three-cookie case file. Keyed by the signature (primary) cookie.
+// [next clue, wildcard]. Edit freely: ids must exist in COOKIES, differ from each other
+// and from the signature cookie. Only confirmed menu flavors belong here.
+export const TRIO: Record<string, [string, string]> = {
+  netflix: ['muffin', 'lava'],
+  donkey: ['netflix', 'madonna'],
+  muffin: ['donkey', 'smores'],
+  og: ['macadamia', 'velvet'],
+  macadamia: ['madonna', 'birthday'],
+  madonna: ['og', 'james-dean'],
+  birthday: ['velvet', 'netflix'],
+  velvet: ['lava', 'og'],
+  lava: ['velvet', 'lemon'],
+  lemon: ['james-dean', 'muffin'],
+  'james-dean': ['smores', 'lava'],
+  smores: ['james-dean', 'macadamia'],
+};
+export const trioFor = (signature: string): [string, string, string] => {
+  const [next, wild] = TRIO[signature] ?? ['og', 'lava'];
+  return [signature, next, wild];
+};
+export const TRIO_COPY = {
+  heading: 'Your three-cookie case file',
+  roles: ['Your signature match', 'Your next clue', 'Your wildcard'],
+  why: [
+    'Our top pick for your instincts.',
+    'Same instincts, a different flavor.',
+    'A curveball you didn’t see coming.',
+  ],
+  framing: [
+    { t: 'Try one', d: 'Start with your signature match.' },
+    { t: 'Build a trio', d: 'Add your next clue and wildcard.' },
+    { t: 'Take home the box', d: 'Or bring a box to share.' },
+  ],
+};
+
 export const COPY = {
   title: 'Which Crumb Are You?',
   tagline: 'Every indulgence leaves a clue.',
