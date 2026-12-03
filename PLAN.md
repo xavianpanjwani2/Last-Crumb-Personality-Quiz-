@@ -55,3 +55,15 @@ If primary session is not progressing, a backup fresh session reads this file + 
 ## Mystery pass (12:55 AM ET)
 - New synthesized sound design (drone bed + minor-key bells + knock/paper/tension/reveal cues), fog/lamp/dust atmosphere, develop-in headlines, dealt answers with strike-through beat, silhouette scan then developed cookie on result, new share card.
 - Result CTA links to https://lastcrumb.goldbelly.com/the-core-collection-12-pack (all 12 flavors; no per-flavor pages exist). Add deep links in SHOP_URL in lib/content.ts.
+
+## Case-file revision (Dec 3) — dossier follow-up
+Source: master follow-up dossier + 9 reference stills (now in `public/reference/*.webp`, full + `-sm`).
+Done (static, 0 credits): intro (`components/Cinematic.tsx` Intro, still crossfade, skippable, ~2.3s mobile / 3.6s desktop,
+first visit per session only), final reveal (Reveal, ~1.7–2s, "EVIDENCE VERIFIED" -> seal pulse -> flap -> "CASE CLOSED"),
+three-cookie result (`TRIO` / `trioFor` / `TRIO_COPY` in `lib/content.ts`; primary result unchanged), store CTA primary and
+Goldbelly secondary, fog/lamp/dust/backdrop-blur removed, X-stamp touch answers, 14–18px gutters + safe-area, soft sound
+(`lib/sound.ts`: tap/paper/open/seal/shutter only, off by default, no ambience). QA (`qa/qa.js`) passes at 320/360/375/390/414/768/1440.
+Cinematic contract: base CSS = end state; failsafe timer always finishes; tap/Esc/Enter/Space skips; reduced motion = 0.9–1s static.
+Video plan (ElevenLabs, Veo 3.1 Fast, 4s, 1080p, audio off ~2,424 credits/clip): intro 16:9 + 9:16, reveal 16:9 + 9:16,
+envelope->Exhibit A 16:9. Start/end frames = the reference stills. Credit cap raised to 60,000 total (32,571 used at start of this phase).
+Videos are an enhancement only: stills stay as poster/fallback.
