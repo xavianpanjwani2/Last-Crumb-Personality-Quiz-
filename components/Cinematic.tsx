@@ -256,7 +256,7 @@ export function Intro({ caseNumber, onDone }: { caseNumber: string; onDone: () =
   // still path
   const T = portrait ? 2800 : 3600;
   const reduce = isReduced();
-  const sT = reduce ? 1000 : T;
+  const sT = reduce ? 2600 : T;
   useTimers(useStatic ? [
     ...(reduce ? [] : [[sT * 0.3, () => play('paper')], [sT * 0.6, () => play('seal')], [sT * 0.78, () => play('open')]] as [number, () => void][]),
     [sT, () => finish(false)],
@@ -338,7 +338,7 @@ export function Reveal({ onDone }: { onDone: () => void }) {
   }, [stamped, useStatic, finish]);
 
   const reduce = isReduced();
-  const T = reduce ? 900 : 2300;
+  const T = reduce ? 2000 : 2300;
   useTimers(useStatic ? [
     ...(reduce ? [] : [[T * 0.24, () => play('seal')], [T * 0.42, () => play('open')], [T * 0.62, () => play('stamp')]] as [number, () => void][]),
     [T, () => finish(false)],

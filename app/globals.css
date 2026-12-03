@@ -336,3 +336,23 @@ h1:focus, h2:focus { outline: none; }
 .reveal.still .cine-frame { animation: r-thump var(--T) both; }
 @keyframes thump { 0% { transform: translateY(0) scale(1); } 14% { transform: translateY(6px) scale(.992); } 40% { transform: translateY(-1.5px) scale(1.001); } 100% { transform: none; } }
 @keyframes r-thump { 0%, 64% { transform: none; } 68% { transform: translateY(6px) scale(.992); } 78%, 100% { transform: none; } }
+
+/* Reduce Motion: no movement, just a slow, soft crossfade between the stills (opacity only) */
+@media (prefers-reduced-motion: reduce) {
+  .cine.still { animation: cine-out var(--T) linear both !important; }
+  .cine.still .i-plate { animation: rm-plate var(--T) ease-in-out both !important; }
+  .cine.still .i-land { animation: rm-land var(--T) ease-in-out both !important; }
+  .cine.still .i-open { animation: rm-open var(--T) ease-in-out both !important; }
+  .cine.still .i-text { animation: rm-text var(--T) ease-in-out both !important; }
+  .cine.still .r-sealed { animation: rm-sealed var(--T) ease-in-out both !important; }
+  .cine.still .r-open { animation: rm-ropen var(--T) ease-in-out both !important; }
+  .cine.still .ink.static { animation: rm-stamp var(--T) ease-in-out both !important; }
+  .cine.still .seal-pulse { display: none; }
+}
+@keyframes rm-plate { 0% { opacity: 0; } 15%, 35% { opacity: 1; } 55%, 100% { opacity: 0; } }
+@keyframes rm-land { 0%, 35% { opacity: 0; } 55%, 68% { opacity: 1; } 85%, 100% { opacity: 0; } }
+@keyframes rm-open { 0%, 62% { opacity: 0; } 85%, 100% { opacity: 1; } }
+@keyframes rm-text { 0%, 75% { opacity: 0; } 92%, 100% { opacity: 1; } }
+@keyframes rm-sealed { 0% { opacity: 0; } 18%, 38% { opacity: 1; } 58%, 100% { opacity: 0; } }
+@keyframes rm-ropen { 0%, 38% { opacity: 0; } 60%, 100% { opacity: 1; } }
+@keyframes rm-stamp { 0%, 62% { opacity: 0; } 80%, 100% { opacity: .92; } }
