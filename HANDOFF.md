@@ -27,3 +27,10 @@ All copy/mappings live in `lib/content.ts`. Tests: `npm test` (scoring), `qa/qa.
 - `COOKIES[*].status` added; `lib/content.test.ts` fails if any recommended cookie lacks name/flavor/image file/current-menu status.
 - `qa/v2.js`: iPhone 14, SE-size, Pixel 7 (Chromium emulation) + landscape; keyboard-only journey, focus, 44px targets, overflow, trio hierarchy, sound off by default.
 - NOT done: real iPhone Safari / real Android Chrome / WebKit runs (unavailable here), Lighthouse, new Veo 3.1 arrival/opening clips (budget decision pending). Do not claim "works on every iPhone" until a real-device pass.
+
+## v2 video (Arrival + Opening, Veo 3.1 full, 1080p, silent)
+- Frames: gpt-image-2.5 edits of landing-sealed (empty surface, blank-card end frame), 16:9 + native 9:16. Clips: Arrival (empty surface -> landed envelope), Opening (landed envelope -> flap lifts, blank card rises), each 4 s, 16:9 and 9:16.
+- Site files: public/video/{arrival,open}-{md,p}-v2.mp4 (H.264 Main, no audio, faststart). Posters/stills: public/reference/{surface,sealed-p,card,card-p,surface-p}.webp (+ landing-sealed).
+- Intro: NY plate fades in -> Arrival (1.3x) -> 0.2 s hold -> Opening (1.6x) -> crossfade to homepage. Reveal: landed still -> Opening (2.8x) -> CASE CLOSED stamp -> result (~2 s). Skip always works; failures fall back to the still timeline.
+- Rejected takes (kept out): Opening 16:9 take 1 and 2 had the wax seal riding up with the flap / a seal-shaped blob on the flap. Take 3 is clean.
+- Credits spent this pass: ~33k (images ~4k, 5 video generations incl. 2 rejected Opening takes). Not yet done: second variation of Arrival (accepted on first take after inspection).

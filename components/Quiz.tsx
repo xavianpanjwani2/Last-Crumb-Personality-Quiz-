@@ -229,7 +229,7 @@ export default function Quiz() {
   useEffect(() => {
     if (step === 'q' && qi >= 2 && !warmed.current && canVideo()) {
       warmed.current = true;
-      fetch(clipSrc(CLIPS.reveal), { cache: 'force-cache' }).catch(() => { /* ignore */ });
+      fetch(clipSrc(CLIPS.open), { cache: 'force-cache' }).catch(() => { /* ignore */ });
     }
   }, [step, qi]);
   const q = QUESTIONS[Math.min(qi, 5)];

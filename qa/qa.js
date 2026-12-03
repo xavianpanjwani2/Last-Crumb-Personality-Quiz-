@@ -113,8 +113,8 @@ async function run() {
   const rp = await rctx.newPage(); await rp.goto(BASE + '/quiz'); await rp.waitForSelector('text=Open the case file', { timeout: 6000 }); await rp.click('text=Open the case file');
   for (let i = 0; i < 6; i++) { await rp.waitForSelector('.ans'); await rp.locator('.ans').nth(1).click(); await rp.waitForTimeout(200); if (await rp.locator('text=Bonus clue').count()) await rp.locator('.ans').first().click(); }
   await rp.waitForSelector('.stamp', { timeout: 5000 }); log('reduced-motion path ok');
-  // intro: unskipped durations, mobile <= ~3s, desktop <= ~4.5s; then homepage works
-  for (const [w, h, max] of [[390, 844, 3200], [1440, 900, 4800]]) {
+  // intro: unskipped durations, both <= ~7s (skippable); then homepage works
+  for (const [w, h, max] of [[390, 844, 7000], [1440, 900, 7000]]) {
     const c = await b.newContext({ viewport: { width: w, height: h } }); const q = await c.newPage();
     const t0 = Date.now(); await q.goto(BASE + '/quiz'); await q.waitForSelector('.cine.intro'); check(!!(await q.waitForSelector('video.clip.on', { timeout: 3000 }).catch(() => null)), `intro video did not play at ${w}px`);
     await q.waitForSelector('text=Open the case file', { timeout: 8000 }); const dt = Date.now() - t0;
