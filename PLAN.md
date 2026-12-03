@@ -76,3 +76,10 @@ Wiring: `components/Cinematic.tsx` plays clips only if ready within ~0.7–0.9s 
 Reveal clip is prefetched after clue 3. Mobile uses the same 16:9 clips in the 128vw frame (no separate 9:16 generated); transition clip is desktop-only.
 To refresh a clip: re-encode to a new `-v2` name, update `clipSrc` (cache is immutable).
 Known: reveal clip has a brief red drip/odd flap edge mid-open (visible only at 1x; clip plays 2.5x).
+
+### iPhone fix (Dec 3, after device test)
+Cause: iOS Safari ignores `preload` and never fires `canplay` until `play()` runs, so the video was gated forever and the still fallback ran; the
+abbreviated "tail" path also fired on rejected autoplay. Now: call `play()` immediately, trust only the `playing` event (1.5s intro / 1.2s reveal window),
+else run the FULL still timeline. Intro plays on every fresh load (not on retake/resume/share link). Reveal clip is cache-warmed with fetch() after clue 3.
+`/quiz?debug=1` shows which path ran on-screen. iPhone layout pass: smaller landing hero, bottom padding for Safari's floating bar, logo box removed
+(mix-blend-mode: lighten), cine frame 114vw so the open-card seal isn't clipped. QA covers 320–430 + autoplay-rejection fallback.

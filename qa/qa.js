@@ -1,7 +1,7 @@
 // End-to-end QA. Usage: BASE=http://localhost:3111 node qa/qa.js   (needs playwright available)
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3111';
-const VIEWPORTS = [[320, 568], [360, 640], [375, 667], [390, 844], [414, 896], [768, 1024], [1440, 900]];
+const VIEWPORTS = [[320, 568], [360, 640], [375, 667], [390, 844], [393, 852], [414, 896], [430, 932], [768, 1024], [1440, 900]];
 const NAMES = { firstBite: 'THE FIRST BITE', connoisseur: 'THE CONNOISSEUR', showstopper: 'THE SHOWSTOPPER', host: 'THE HOST' };
 // answer index per personality (Q1..Q6 all use the same slot order for a pure path)
 const PURE = { firstBite: 1, connoisseur: 0, showstopper: 2, host: 3 };
@@ -120,7 +120,7 @@ async function run() {
     await q.waitForSelector('text=Open the case file', { timeout: 8000 }); const dt = Date.now() - t0;
     check(dt <= max + 1200, `intro ${w}px took ${dt}ms`); log(`intro ${w}px ~${dt}ms incl. load`);
     await q.screenshot({ path: `qa/out/${w}-after-intro.png` });
-    await q.reload(); await q.waitForTimeout(500); check((await q.locator('.cine.intro').count()) === 0, `intro replays after first view (${w})`);
+    await q.reload(); await q.waitForTimeout(500); check((await q.locator('.cine.intro').count()) === 1, `intro should play on every fresh load (${w})`);
     await c.close();
   }
   // reveal plays the clip, then lands on the result
@@ -129,6 +129,12 @@ async function run() {
     for (let i = 0; i < 6; i++) { await q.waitForSelector('.ans'); await q.locator('.ans').nth(1).click(); await q.waitForTimeout(700); if (await q.locator('text=Bonus clue').count()) { await q.locator('.ans').first().click(); await q.waitForTimeout(500); } }
     check(!!(await q.waitForSelector('.cine.reveal video.clip.on', { timeout: 3000 }).catch(() => null)), 'reveal video did not play');
     const t1 = Date.now(); await q.waitForSelector('.stamp', { timeout: 6000 }); const rt = Date.now() - t1; check(rt <= 3000, `reveal took ${rt}ms`); log(`reveal ~${rt}ms after video start`); await c.close(); }
+  // iPhone-style autoplay refusal: play() rejects -> the FULL still intro must run (not a flash), then landing
+  { const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c.newPage();
+    await q.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('blocked', 'NotAllowedError')); });
+    const t0 = Date.now(); await q.goto(BASE + '/quiz?debug=1'); await q.waitForSelector('.cine.still', { timeout: 4000 });
+    await q.waitForSelector('text=Open the case file', { timeout: 8000 }); const dt = Date.now() - t0;
+    check(dt >= 2200, `autoplay-blocked intro too short (${dt}ms), it should play the full still version`); log(`autoplay-blocked fallback ran ${dt}ms`); await c.close(); }
   // intro failure: reference images blocked -> homepage still reachable
   { const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c.newPage();
     await q.route('**/reference/**', r => r.abort()); await q.route('**/video/**', r => r.abort()); await q.goto(BASE + '/quiz');

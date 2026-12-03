@@ -27,7 +27,7 @@ function Pic({ name, className }: { name: string; className: string }) {
       className={`pic ${className}`}
       src={`${REF}${name}.webp`}
       srcSet={`${REF}${name}-sm.webp 640w, ${REF}${name}.webp 1400w`}
-      sizes="(max-width: 700px) 128vw, 100vw"
+      sizes="(max-width: 700px) 114vw, 100vw"
       alt=""
       aria-hidden="true"
       decoding="async"
@@ -45,6 +45,7 @@ function Clip({ vref, name, on, poster }: { vref: React.RefObject<HTMLVideoEleme
       poster={`${REF}${poster}-sm.webp`}
       muted
       playsInline
+      autoPlay={false}
       preload="auto"
       aria-hidden="true"
       tabIndex={-1}
@@ -53,24 +54,35 @@ function Clip({ vref, name, on, poster }: { vref: React.RefObject<HTMLVideoEleme
   );
 }
 
-// resolves true when a clip can play, false if it errors or takes too long
-function useReady(vref: React.RefObject<HTMLVideoElement | null>, enabled: boolean, waitMs: number) {
-  const [state, setState] = useState<'wait' | 'ready' | 'no'>(enabled ? 'wait' : 'no');
+// iOS Safari ignores preload and never fires canplay until play() is called, so we call play()
+// straight away and trust only the 'playing' event. If it does not start in time (autoplay blocked,
+// Low Power Mode, slow network, unsupported codec) we say 'no' and the full still version runs instead.
+function useStart(vref: React.RefObject<HTMLVideoElement | null>, enabled: boolean, waitMs: number, rate: number) {
+  const [state, setState] = useState<'wait' | 'playing' | 'no'>(enabled ? 'wait' : 'no');
   useEffect(() => {
     if (!enabled) return;
     const v = vref.current;
     if (!v) { setState('no'); return; }
     v.muted = true;
-    const ok = () => setState((s) => (s === 'wait' ? 'ready' : s));
-    const bad = () => setState('no');
-    if (v.readyState >= 3) ok();
-    v.addEventListener('canplay', ok);
-    v.addEventListener('error', bad);
-    const t = setTimeout(() => setState((s) => (s === 'wait' ? 'no' : s)), waitMs);
-    return () => { v.removeEventListener('canplay', ok); v.removeEventListener('error', bad); clearTimeout(t); };
+    v.defaultMuted = true;
+    v.setAttribute('muted', '');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.playbackRate = rate;
+    const yes = () => setState((s) => (s === 'wait' ? 'playing' : s));
+    const no = () => setState((s) => { if (s === 'wait') { try { v.pause(); } catch { /* ignore */ } return 'no'; } return s; });
+    v.addEventListener('playing', yes);
+    v.addEventListener('error', no);
+    const pr = v.play();
+    if (pr && typeof pr.catch === 'function') pr.catch(no);
+    const t = setTimeout(no, waitMs);
+    return () => { v.removeEventListener('playing', yes); v.removeEventListener('error', no); clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vref, enabled, waitMs]);
   return state;
 }
+
+const useDebug = () => typeof window !== 'undefined' && /[?&]debug=1/.test(window.location.search);
 
 function useFinish(onDone: () => void) {
   const done = useRef(false);
@@ -106,10 +118,11 @@ export function Intro({ caseNumber, onDone }: { caseNumber: string; onDone: () =
   const wantVideo = canVideo();
   const aRef = useRef<HTMLVideoElement>(null);
   const bRef = useRef<HTMLVideoElement>(null);
-  const ready = useReady(aRef, wantVideo, 900);
+  const dbg = useDebug();
+  const ready = useStart(aRef, wantVideo, 1500, mobile ? 2 : 2.2);
   const { finish, leaving } = useFinish(onDone);
   const [seg, setSeg] = useState<'a' | 'tail' | 'b'>('a');
-  const useVid = ready === 'ready';
+  const useVid = ready === 'playing';
   const useStatic = ready === 'no';
 
   // video path
@@ -117,8 +130,6 @@ export function Intro({ caseNumber, onDone }: { caseNumber: string; onDone: () =
     if (!useVid) return;
     const a = aRef.current;
     if (!a) return;
-    a.playbackRate = mobile ? 2 : 2.2;
-    a.play().catch(() => setSeg('tail'));
     play('paper');
     const onEnd = () => { play('seal'); setSeg('tail'); };
     a.addEventListener('ended', onEnd);
@@ -139,13 +150,19 @@ export function Intro({ caseNumber, onDone }: { caseNumber: string; onDone: () =
     if (!useVid || seg !== 'b') return;
     const b = bRef.current;
     if (!b) { finish(); return; }
+    b.muted = true;
     b.playbackRate = 2.4;
+    b.currentTime = 0;
+    let started = false;
+    const onPlaying = () => { started = true; };
+    b.addEventListener('playing', onPlaying);
     b.play().catch(() => finish());
+    const nostart = setTimeout(() => { if (!started) finish(); }, 1200);
     let t2: ReturnType<typeof setTimeout>;
     const onEnd = () => { t2 = setTimeout(() => finish(), 250); };
     b.addEventListener('ended', onEnd);
     const t = setTimeout(() => finish(), 3200);
-    return () => { b.removeEventListener('ended', onEnd); clearTimeout(t); if (t2) clearTimeout(t2); };
+    return () => { b.removeEventListener('ended', onEnd); b.removeEventListener('playing', onPlaying); clearTimeout(t); clearTimeout(nostart); if (t2) clearTimeout(t2); };
   }, [useVid, seg, finish]);
 
   // still path
@@ -178,6 +195,7 @@ export function Intro({ caseNumber, onDone }: { caseNumber: string; onDone: () =
         )}
       </div>
       <p className={`mono gold cine-text ${useStatic ? 'i-text' : `v-text ${seg !== 'a' ? 'on' : ''}`}`}>{caseNumber}</p>
+      {dbg && <p className="dbg">intro: {useVid ? `video (${seg})` : useStatic ? 'still fallback' : 'starting…'} · video wanted: {String(wantVideo)}</p>}
       <button className="cine-skip" onClick={(e) => { e.stopPropagation(); finish(false); }}>Skip</button>
     </div>
   );
@@ -188,18 +206,17 @@ export function Reveal({ onDone }: { onDone: () => void }) {
   const mobile = isMobile();
   const wantVideo = canVideo();
   const rRef = useRef<HTMLVideoElement>(null);
-  const ready = useReady(rRef, wantVideo, 700);
+  const dbg = useDebug();
+  const ready = useStart(rRef, wantVideo, 1200, mobile ? 2.7 : 2.5);
   const { finish, leaving } = useFinish(onDone);
   const [stamped, setStamped] = useState(false);
-  const useVid = ready === 'ready';
+  const useVid = ready === 'playing';
   const useStatic = ready === 'no';
 
   useEffect(() => {
     if (!useVid) return;
     const v = rRef.current;
     if (!v) return;
-    v.playbackRate = mobile ? 2.7 : 2.5;
-    v.play().catch(() => { setStamped(true); });
     const s1 = setTimeout(() => play('seal'), 350);
     const s2 = setTimeout(() => play('open'), 700);
     const onEnd = () => { setStamped(true); play('shutter'); };
@@ -241,6 +258,7 @@ export function Reveal({ onDone }: { onDone: () => void }) {
           </>
         )}
       </div>
+      {dbg && <p className="dbg">reveal: {useVid ? 'video' : useStatic ? 'still fallback' : 'starting…'}</p>}
       <button className="cine-skip" onClick={(e) => { e.stopPropagation(); finish(false); }}>Skip</button>
     </div>
   );

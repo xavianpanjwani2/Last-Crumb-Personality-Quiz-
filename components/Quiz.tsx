@@ -12,7 +12,6 @@ import { drawShareCard } from '../lib/shareCard';
 
 type Step = 'boot' | 'intro' | 'landing' | 'q' | 'follow' | 'reveal' | 'result';
 const KEY = 'lc_quiz_v1';
-const INTRO_KEY = 'lc_intro_seen';
 const VALID: P[] = ['firstBite', 'connoisseur', 'showstopper', 'host'];
 
 function XMark({ draw = true }: { draw?: boolean }) {
@@ -96,10 +95,8 @@ export default function Quiz() {
           setFollowShown(!!saved.followShown);
           setStep(saved.step === 'follow' ? 'follow' : 'q');
           if (saved.step === 'follow') setFollowFor(saved.followFor ?? null);
-        } else if (!sessionStorage.getItem(INTRO_KEY)) {
-          setStep('intro');
         } else {
-          setStep('landing');
+          setStep('intro');
         }
       }
     } catch { setStep((s0) => (s0 === 'boot' ? 'landing' : s0)); }
@@ -189,7 +186,6 @@ export default function Quiz() {
   }, [res]);
 
   const introDone = useCallback(() => {
-    try { sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* ignore */ }
     setArrive(true);
     setStep('landing');
   }, []);
@@ -222,6 +218,14 @@ export default function Quiz() {
   const toggleSound = () => { const n = !soundOn; setSoundOn(n); setSound(n); if (n) play('tap'); };
 
   const qi = answers.length;
+  // warm the HTTP cache with the reveal clip while the visitor answers (iOS ignores video preload)
+  const warmed = useRef(false);
+  useEffect(() => {
+    if (step === 'q' && qi >= 2 && !warmed.current && canVideo()) {
+      warmed.current = true;
+      fetch(clipSrc(CLIPS.reveal), { cache: 'force-cache' }).catch(() => { /* ignore */ });
+    }
+  }, [step, qi]);
   const q = QUESTIONS[Math.min(qi, 5)];
   const R = res ? RESULTS[res.p] : null;
   const C = res ? COOKIES[res.cookie] : null;
@@ -231,10 +235,6 @@ export default function Quiz() {
   return (
     <main className={`stage ${step === 'boot' ? 'boot' : ''} ${arrive ? 'arrive' : ''}`} data-step={step}>
       <div className="bg" aria-hidden="true" />
-      {step === 'q' && qi >= 2 && canVideo() && (
-        // warm the cache for the reveal clip while the visitor answers; never blocks anything
-        <video hidden muted playsInline preload="auto" src={clipSrc(CLIPS.reveal)} aria-hidden="true" />
-      )}
       {step === 'intro' && <Intro caseNumber={COPY.caseNumber} onDone={introDone} />}
       {step === 'reveal' && <Reveal onDone={revealDone} />}
       <header className="top">
