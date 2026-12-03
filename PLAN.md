@@ -1,0 +1,45 @@
+# PLAN / STATE (source of truth for any session resuming this project)
+
+Goal: "Which Crumb Are You?" quiz for Last Crumb, live on Vercel by 6:00 AM ET Dec 3 2026.
+Live URL (expected): https://last-crumb-which-crumb.vercel.app  (Vercel team team_vLHMmo6inYVHYUFD8lfmkgYw, project prj_a58QbM4XZIe2C0LN6AXcio4QOt3b, SSO off)
+Branch: claude/magical-wozniak-a3o5yh (push only here; no force-push). Commit trailer: Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+## Hard limits
+- ElevenLabs hard stop 40,000 credits total (26,751 used at 11:50PM + ~5,820 cookies). Check account_get_usage. No overage.
+- Only this repo + the one Vercel project. No other Vercel projects/domains/DNS, no email/calendar/Drive/Notion/Slack writes, no public posting, no secrets in repo, no unvetted downloaded skills.
+- No data collection in quiz. Liquid Death art/partnership excluded. No deck stats/team names/strategy copy.
+- Layout rule: visuals never overlap headline text unless deliberate; consistent spacing. Fail QA on any overlap.
+
+## Spec (PRD summary)
+Next.js 15 App Router, mobile-first, desktop presentation split layout. Case-file style (black grain, taped polaroids, red Xx, gold mono labels, heavy white sans headline + serif italic).
+Screens: Landing (Case file, "The final clue is the first bite", Open the case file) -> Q1-Q6 (Clue n of 6, progress, Back) -> optional follow-up after Q3 (removable) -> analyzing beat -> CASE CLOSED result (personality + matched cookie photo/notes/why) -> store CTA + offer placeholder, share card (downloadable), copy link, retake, hidden demo reset (long-press logo).
+Personalities: First Bite, Connoisseur, Showstopper, Host. Winner = top score; ties by Q6 then Q1. Cookie by Q1 answer per grid in content.ts.
+Cookie grid (Q1: Familiar / Never tried / Dramatic / Share):
+ First Bite: Netflix And Crunch / Donkey Kong / Not Today Mr. Muffin Man / Netflix And Crunch
+ Connoisseur: The O.G. / Maca Damn Ia / The Madonna / The O.G.
+ Showstopper: Everything But The Candles / What The Velvet / The Floor Is Lava / Everything But The Candles
+ Host: When Life Gives You Lemons / The James Dean / S'mores Sans Campfire / S'mores Sans Campfire
+Events (local only): quiz_started, question_answered, quiz_completed, result_viewed, result_shared, result_link_copied, store_cta_clicked, offer_redeemed, quiz_restarted.
+Sound: off by default, toggle; all flows work without it.
+
+## Assets already in repo
+- public/cookies/*.webp : 12 core cookies, 1536px RGBA (og, birthday, madonna, lemon, lava, macadamia, james-dean, velvet, muffin, netflix, smores, donkey)
+- brand/deck/: case-bg-street-cookie.jpg, paper-cream-torn.jpg, case-bg-detective.jpg
+- brand/tokens.css, brand/fonts/, brand/site/images/, brand/photos/
+Flavor names: O.G.=Chocolate Chip; Everything But The Candles=Birthday Cake; Madonna=Peanut Butter; When Life Gives You Lemons=Lemon Bar; Floor Is Lava=Chocolate Lava; Maca Damn Ia=Salted Caramel Macadamia; James Dean=Cookies & Cream Milkshake; What The Velvet=Red Velvet; Not Today Mr. Muffin Man=Blueberry Muffin; Netflix And Crunch=Cinnamon Toast Crunch; S'mores Sans Campfire=S'mores; Donkey Kong=Banana Cream Pie.
+
+## Timeline (ET) and status  (update status lines as you go)
+- [ ] 12:30AM Phase1 finish: Goldbelly cookies (optional), SFX/music (optional, cap 3,000 credits), first Vercel deploy
+- [ ] 12:30-2:00 scaffold /quiz, content.ts, scoring tests
+- [ ] 2:00-3:30 all screens, motion, share card, sound toggle
+- [ ] 3:30-4:30 Playwright QA at 360x640, 390x844, 768x1024, 1440x900; fix
+- [ ] 4:30 feature freeze
+- [ ] 5:00 production deploy (only if QA passed), public/qr.png, HANDOFF.md
+- [ ] 5:40 live-link check; redeploy last good build if broken
+
+## FAIL-SAFE (plan B)
+If primary session is not progressing, a backup fresh session reads this file + git log and continues. Priority order if time is short:
+1. A working, deployed /quiz (landing + 6 Qs + result + retake) beats every extra. Cut: music, SFX, follow-up, Goldbelly cookies, share-card polish.
+2. Never leave the live URL broken. Last good build must stay live.
+3. If Vercel project is not Git-linked, deploy with create_deployment (files) or gitSource.
+4. Write HANDOFF.md with live link and what is missing.
