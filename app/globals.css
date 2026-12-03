@@ -308,7 +308,7 @@ h1:focus, h2:focus { outline: none; }
 }
 
 /* ---- ink stamp ---- */
-.ink { position: absolute; left: 50%; top: 31%; width: 38%; height: auto; overflow: visible; color: var(--red); mix-blend-mode: multiply; pointer-events: none;
+.ink { position: absolute; left: 50%; top: 31%; width: 38%; height: auto; overflow: visible; color: #D3291B; mix-blend-mode: normal; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(60,8,4,.35));
   opacity: 0; transform: translate(-50%, -50%) rotate(-7deg) scale(1.5); transform-origin: 50% 50%; }
 .ink.p { top: 31%; width: 66%; }
 .ink text { font-family: var(--font-sans); font-weight: 900; text-transform: uppercase; }
@@ -361,3 +361,6 @@ h1:focus, h2:focus { outline: none; }
 @keyframes rm-stamp { 0%, 62% { opacity: 0; filter: blur(7px); } 82% { opacity: .92; filter: blur(.6px); } 100% { opacity: .92; filter: blur(0); } }
 @keyframes rm-glow-i { 0%, 42% { opacity: 0; } 58%, 66% { opacity: .85; } 82%, 100% { opacity: 0; } }
 @keyframes rm-glow-r { 0%, 20% { opacity: 0; } 34% { opacity: .85; } 55%, 100% { opacity: 0; } }
+
+.w-card { opacity: 0; transition: opacity .2s linear; }
+.w-card.on { opacity: 1; }

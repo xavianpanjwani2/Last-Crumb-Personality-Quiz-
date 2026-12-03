@@ -362,6 +362,7 @@ export function Reveal({ onDone }: { onDone: () => void }) {
             <Pic name={S.sealed} className="w-still" />
             {wantVideo && <Clip vref={rRef} name={CLIPS.open} on={useVid} poster={S.sealed} />}
             {useSeqMode && <SeqCanvas cref={cvRef} on={seqGo} />}
+            <Pic name={S.card} className={`w-card ${stamped ? 'on' : ''}`} />
             <Stamp on={stamped} portrait={portrait} fid="ink-r" />
           </>
         )}
