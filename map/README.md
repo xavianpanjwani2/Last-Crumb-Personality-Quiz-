@@ -39,5 +39,6 @@ right-hand end; folding it in leaves the cover on top and the back cover underne
 
 ## Open items
 - QR on the back panel points at the live quiz prototype. Dossier says to label it a placeholder until the URL is approved (it is labelled).
-- The engraved skyline is 1024 px wide. Print it larger only after upscaling.
+- Skyline art is upscaled to 2560 px wide (about 150 dpi across two panels). Fine for a first print; upscale again for large format.
+- Icons (water tower, bridge, cookie) are AI-generated engravings (no text/logos), cut out with a luminance mask.
 - Paper fold test and 100 % print preview are for a person with a printer; see `fold-test-50pct.pdf`.

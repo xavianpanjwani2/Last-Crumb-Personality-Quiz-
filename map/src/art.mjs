@@ -243,6 +243,9 @@ function land() {
     <ellipse cx="1249" cy="330" rx="7" ry="46" fill="${C.land}" stroke="${C.landEdge}" stroke-width="1.6" transform="rotate(14 1249 330)"/>
     <path d="M1500,560 q20,-26 52,-16 q30,12 20,40 q-16,22 -48,14 q-30,-10 -24,-38z" fill="${C.surface}" stroke="${C.landEdge}" stroke-opacity=".7" stroke-width="1.5"/>
     <path d="M1500,560 q20,-26 52,-16 q30,12 20,40 q-16,22 -48,14 q-30,-10 -24,-38z" fill="url(#trees)"/>
+    <image href="${A}/icon-water-tower.png" x="600" y="486" width="75" height="121" opacity=".95"/>
+    <image href="${A}/icon-bridge.png" x="1026" y="462" width="160" height="113" opacity=".95"/>
+    <image href="${A}/icon-cookie.png" x="1516" y="340" width="90" height="87" opacity=".95"/>
     ${text(556, 664, 'MANHATTAN', { size: 20, fill: C.gold, ls: 9, font: 'serif', opacity: 0.95 })}
     ${text(1470, 628, 'BROOKLYN', { size: 20, fill: C.gold, ls: 9, font: 'serif', opacity: 0.95 })}
     ${text(1510, 470, 'WILLIAMSBURG', { size: 11, fill: C.gold, ls: 4.5, opacity: 0.9 })}

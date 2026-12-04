@@ -8,3 +8,8 @@ playwright-report
 qa/out
 map/out/*.png
 map/out/*.html
+map-visual.zip
+map/assets/sky*-up.png
+map/assets/tower-*.png
+map/assets/cookie-*.png
+map/assets/bridge-b.png
