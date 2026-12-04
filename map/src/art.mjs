@@ -30,10 +30,6 @@ export const xxImg = (cx, cy, w, extra = '') =>
 export function defs() {
   return `<defs>
   <pattern id="grainTile" width="512" height="512" patternUnits="userSpaceOnUse"><image href="${A}/grain.png" width="512" height="512"/></pattern>
-  <filter id="coast" x="-5%" y="-5%" width="110%" height="110%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="3" seed="11" result="t"/>
-    <feDisplacementMap in="SourceGraphic" in2="t" scale="18" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
   <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
     <line x1="0" y1="0" x2="0" y2="7" stroke="${C.ink}" stroke-opacity=".075" stroke-width="1"/>
   </pattern>
@@ -47,27 +43,8 @@ export function defs() {
   <pattern id="waves" width="46" height="18" patternUnits="userSpaceOnUse">
     <path d="M0,9 q11.5,-7 23,0 t23,0" fill="none" stroke="${C.ink}" stroke-opacity=".05" stroke-width="1"/>
   </pattern>
-  <linearGradient id="skyFadeTop" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="1"/>
-  </linearGradient>
-  <linearGradient id="fadeR" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".72" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-  </linearGradient>
-  <linearGradient id="fadeL" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".28" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="1"/>
-  </linearGradient>
-  <mask id="mA" maskUnits="userSpaceOnUse" x="425" y="330" width="946" height="540">
-    <rect x="425" y="330" width="946" height="540" fill="url(#fadeR)"/>
-  </mask>
-  <mask id="mB" maskUnits="userSpaceOnUse" x="1271" y="330" width="946" height="540">
-    <rect x="1271" y="330" width="946" height="540" fill="url(#fadeL)"/>
-  </mask>
-  <mask id="mTop" maskUnits="userSpaceOnUse" x="425" y="330" width="1720" height="540">
-    <rect x="425" y="330" width="1720" height="540" fill="url(#skyFadeTop)"/>
-  </mask>
   <clipPath id="cvClip"><rect x="0" y="-${B}" width="${PW + B}" height="${PH + 2 * B}"/></clipPath>
   <clipPath id="mapClip"><rect x="425" y="-${B}" width="1700" height="${PH + 2 * B}"/></clipPath>
-  <clipPath id="skyClip"><rect x="425" y="330" width="1720" height="${PH + B - 330}"/></clipPath>
 </defs>`;
 }
 
@@ -224,14 +201,34 @@ function bridgeArt() {
   </g>`;
 }
 
+// Hand-drawn-looking coastline baked into plain vector paths (no SVG filter, so PDFs match the screen).
+function coastPath(pts, seed, amp = 9) {
+  const out = []; const n = pts.length;
+  const ph = [1.3 + seed, 2.1 + seed * 1.7, 4.7 + seed * .6, 7.9 + seed * 2.3];
+  let s = 0;
+  for (let k = 0; k < n; k++) {
+    const [x0, y0] = pts[k]; const [x1, y1] = pts[(k + 1) % n];
+    const len = Math.hypot(x1 - x0, y1 - y0); const steps = Math.max(1, Math.round(len / 9));
+    const nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+    for (let i = 0; i < steps; i++) {
+      const t = i / steps; s += len / steps;
+      const d = amp * (Math.sin(s * .031 + ph[0]) * .55 + Math.sin(s * .083 + ph[1]) * .3 + Math.sin(s * .21 + ph[2]) * .15);
+      out.push([x0 + (x1 - x0) * t + nx * d, y0 + (y1 - y0) * t + ny * d]);
+    }
+  }
+  return 'M' + out.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' L') + ' Z';
+}
+const MANHATTAN = [[425,60],[470,-30],[1130,-30],[1150,120],[1195,260],[1215,420],[1195,560],[1150,700],[1110,790],[1010,872],[760,884],[560,852],[425,720]];
+const BROOKLYN = [[1335,-30],[2150,-30],[2150,884],[1215,884],[1235,790],[1270,680],[1300,560],[1318,420],[1320,260],[1335,130]];
+
 function land() {
-  const manhattan = 'M425,60 L470,-30 L1130,-30 L1150,120 L1195,260 L1215,420 L1195,560 L1150,700 L1110,790 L1010,872 L760,884 L560,852 L425,720 Z';
-  const brooklyn = 'M1335,-30 L2150,-30 L2150,884 L1215,884 L1235,790 L1270,680 L1300,560 L1318,420 L1320,260 L1335,130 Z';
+  const manhattan = coastPath(MANHATTAN, 1.0);
+  const brooklyn = coastPath(BROOKLYN, 4.0);
   const fill = C.land;
   return `<g clip-path="url(#mapClip)">
     <rect x="425" y="-${B}" width="1700" height="${PH + 2 * B}" fill="${C.ground}"/>
     <rect x="425" y="-${B}" width="1700" height="${PH + 2 * B}" fill="url(#waves)"/>
-    <g filter="url(#coast)">
+    <g>
       <path d="${manhattan}" fill="${fill}" stroke="${C.landEdge}" stroke-opacity=".28" stroke-width="9"/>
       <path d="${brooklyn}" fill="${fill}" stroke="${C.landEdge}" stroke-opacity=".28" stroke-width="9"/>
       <path d="${manhattan}" fill="${fill}" stroke="${C.landEdge}" stroke-width="2.6"/>
@@ -302,10 +299,8 @@ export function mapLayer() {
 
 // ---------- Outside skyline art ----------
 export function skyline() {
-  return `<g clip-path="url(#skyClip)" mask="url(#mTop)">
-    <image href="${A}/skyline-1.png" x="425" y="330" width="946" height="532" mask="url(#mA)" preserveAspectRatio="xMidYMid slice"/>
-    <image href="${A}/skyline-2.png" x="1271" y="330" width="946" height="532" mask="url(#mB)" preserveAspectRatio="xMidYMid slice"/>
-  </g>`;
+  // pre-blended by tools/composite-skyline.py: no SVG masks, so every PDF viewer renders it the same
+  return `<image href="${A}/skyline-composite.jpg" x="425" y="330" width="1720" height="533" preserveAspectRatio="none"/>`;
 }
 
 // ---------- spreads ----------

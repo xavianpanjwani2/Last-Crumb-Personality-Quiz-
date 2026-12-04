@@ -37,6 +37,9 @@ right-hand end; folding it in leaves the cover on top and the back cover underne
 - `print-outside.pdf` · `print-inside.pdf` print-ready, guides hidden, 25.75 × 8.75 in with bleed
 - `fold-test-50pct.pdf` tabloid 17 × 11 in sheet printed at 50 % for the hand-fold test
 
+## PDF-safety note
+The skyline is pre-blended into one flat image (`python3 -I tools/composite-skyline.py`) and the coastlines are baked vector paths, so the print PDFs use no SVG masks or filters and render the same in Acrobat, Preview and Chrome. Re-run the composite script if you swap the skyline art.
+
 ## Open items
 - QR on the back panel points at the live quiz prototype. Dossier says to label it a placeholder until the URL is approved (it is labelled).
 - Skyline art is upscaled to 2560 px wide (about 150 dpi across two panels). Fine for a first print; upscale again for large format.
