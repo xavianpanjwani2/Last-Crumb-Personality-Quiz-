@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Crumb 2027 · Investment and Measurement</title>
+<style>
+@font-face{font-family:'Neue Montreal';src:url('assets/NeueMontreal-Medium.otf');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Schotis';src:url('assets/Schotis-Regular.otf');font-display:swap}
+
+:root{
+  --ground:#0A0A0A; --surface:#141210; --raise:#1B1815;
+  --ink:#F5F1EA; --dim:#B8B2A8; --line:rgba(245,241,234,.16);
+  --gold:#C8A15B; --gold-deep:#8A7040; --red:#DA2F20; --red-text:#EE6A55;
+  --sans:'Neue Montreal','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --serif:'Schotis',Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;letter-spacing:normal;text-transform:none}
+html{background:var(--ground)}
+body{background:var(--ground);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;min-height:100vh;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* ---------- controls (hidden in presentation mode) ---------- */
+.controls{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px clamp(16px,3vw,40px)}
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.tab{padding:10px 22px;border-radius:999px;font-size:16px;color:var(--dim);transition:background .25s,color .25s}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--ground)}
+.tab:hover:not([aria-selected="true"]){color:var(--ink)}
+.ctrl-right{display:flex;align-items:center;gap:16px;color:var(--dim);font-size:14px}
+.btn{border:1px solid var(--line);border-radius:999px;padding:10px 20px;font-size:16px;color:var(--ink);transition:border-color .25s}
+.btn:hover{border-color:var(--gold)}
+body.present .controls{display:none}
+.hintline{display:none}
+
+/* ---------- stage + board ---------- */
+.stage{container-type:inline-size;width:100%;margin:0 auto}
+body.present{display:grid;place-items:center;height:100vh;overflow:hidden}
+body.present .stage{width:min(100vw,calc(100vh * 16 / 9))}
+.board{
+  --u:calc(100cqi / 1600);
+  --pad:clamp(20px,calc(var(--u)*64),120px);
+  --t-hero:clamp(44px,calc(var(--u)*80),150px);
+  --t-title:clamp(38px,calc(var(--u)*62),120px);
+  --t-sub:clamp(18px,calc(var(--u)*25),46px);
+  --t-h3:clamp(22px,calc(var(--u)*30),56px);
+  --t-num:clamp(34px,calc(var(--u)*48),90px);
+  --t-body:clamp(15px,calc(var(--u)*17),32px);
+  --t-small:clamp(14px,calc(var(--u)*15),28px);
+  --gap:clamp(14px,calc(var(--u)*16),32px);
+  position:relative;background:var(--ground);padding:calc(var(--pad)*.45) var(--pad) calc(var(--pad)*.4);
+  display:none;opacity:0;transform:translateY(8px);
+}
+.board.on{display:flex;flex-direction:column;gap:var(--gap)}
+.board#measurement.on{justify-content:space-between}
+.board.show{opacity:1;transform:none;transition:opacity .35s ease,transform .35s ease}
+@media (min-width:1100px){ .stage{container-name:st} .board.on{min-height:calc(100cqi * 9 / 16)} }
+@media (prefers-reduced-motion:reduce){.board.show,.card,.seg,.swap>*{transition:none!important}}
+
+p{font-size:var(--t-body);line-height:1.42;color:var(--dim);max-width:62ch}
+.k{font-size:var(--t-small);color:var(--gold);line-height:1.25}      /* small label */
+.mono-note{font-family:var(--serif);font-style:normal}
+
+/* masthead */
+.mast{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.mast img.wm{height:clamp(18px,calc(var(--u)*30),52px);width:auto;display:block}
+.mast .tag{font-size:var(--t-small);color:var(--dim)}
+h1{font-weight:500;font-size:var(--t-title);line-height:1.02;color:var(--ink);letter-spacing:-.012em}
+.sub{font-size:var(--t-sub);line-height:1.28;color:var(--dim);max-width:34ch;margin-top:calc(var(--gap)*.5)}
+.head{display:grid;grid-template-columns:1.25fr 1fr;gap:calc(var(--gap)*3);align-items:end}
+.head .why{border-left:2px solid var(--gold);padding-left:calc(var(--gap)*.9)}
+.head .why p{color:var(--ink);font-size:calc(var(--t-body)*1.02)}
+.head .why b{font-weight:500;color:var(--gold)}
+
+/* ---------- INVESTMENT ---------- */
+.ceiling{display:grid;grid-template-columns:75fr 25fr;gap:0}
+.ceil-a{padding-right:var(--gap)}
+.ceil-b{padding-left:var(--gap)}
+.hero{font-weight:500;font-size:var(--t-hero);line-height:1;color:var(--ink)}
+.ceil-b .hero{color:var(--gold)}
+.hero-l{font-size:var(--t-body);color:var(--dim);margin-top:calc(var(--gap)*.55);line-height:1.3}
+.bar{display:grid;grid-template-columns:7.5fr 32.5fr 16.5fr 18.5fr 25fr;height:clamp(30px,calc(var(--u)*38),72px);margin-top:calc(var(--gap)*.55);gap:3px}
+.seg{display:flex;align-items:center;padding-left:clamp(8px,calc(var(--u)*14),26px);font-size:var(--t-small);color:var(--ground);font-weight:500;transition:opacity .25s,filter .25s;overflow:hidden;white-space:nowrap}
+.s1{background:var(--gold-deep);color:var(--ink)} .s2{background:var(--gold)} .s3{background:var(--ink)} .s4{background:var(--red);color:var(--ink)}
+.s5{background:transparent;border:2px dashed var(--gold);color:var(--gold)}
+.bar.focus .seg:not(.hot){opacity:.28}
+
+.buckets{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+.card{position:relative;display:flex;flex-direction:column;gap:calc(var(--gap)*.55);padding:calc(var(--gap)*.9) calc(var(--gap)*1) calc(var(--gap)*1);background:var(--surface);border-top:3px solid var(--c);transition:background .25s,opacity .25s,transform .25s;min-width:0}
+.card .n{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;border:1.5px solid var(--c);color:var(--c);font-size:var(--t-small);margin-right:.5em;vertical-align:.18em}
+.card h3{font-weight:500;font-size:var(--t-h3);line-height:1.08;color:var(--ink)}
+.alloc{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .5em}
+.alloc .pct{font-weight:500;font-size:var(--t-num);line-height:1;color:var(--ink)}
+.alloc .amt{font-size:calc(var(--t-body)*1.1);color:var(--ink)}
+.inc .k{display:block;margin-bottom:.2em}
+.inc span.v{font-size:var(--t-small);color:var(--ink);line-height:1.35;display:block}
+/* swap area: purpose <-> measured through */
+.swap{display:grid;margin-top:auto}
+.swap>*{grid-area:1/1;transition:opacity .3s}
+.swap .b{opacity:0;pointer-events:none;visibility:hidden}
+.swap p{font-size:var(--t-small);line-height:1.42}
+.swap .b p{color:var(--ink)}
+.swap .b .k{display:block;margin-bottom:.35em}
+@media (hover:hover){
+  .card:hover,.card:focus-visible,.card.sel{background:var(--raise)}
+  .card:hover .swap .a,.card:focus-visible .swap .a,.card.sel .swap .a{opacity:0}
+  .card:hover .swap .b,.card:focus-visible .swap .b,.card.sel .swap .b{opacity:1;visibility:visible}
+}
+.card.sel .swap .a{opacity:0}.card.sel .swap .b{opacity:1;visibility:visible}
+.buckets.focus .card:not(.sel):not(:hover){opacity:.62}
+
+.phase{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);position:relative}
+.phase .rail{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+.pstep{position:relative;padding-top:calc(var(--gap)*.85);border-top:2px solid var(--line);font-size:var(--t-body);color:var(--ink)}
+.pstep::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.pstep:not(:last-child)::after{content:"→";position:absolute;top:calc(var(--gap)*.85);right:0;color:var(--gold)}
+.pstep{padding-right:1.6em}
+.q .ph{display:none;font-size:var(--t-body);color:var(--ink);margin-bottom:.25em}
+.qrow{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+.q{font-size:var(--t-small);line-height:1.4;color:var(--dim);margin-top:calc(var(--gap)*.2)}
+.q b{display:block;font-weight:500;color:var(--gold);font-size:var(--t-small);margin-bottom:.15em}
+.q.q1{grid-column:1/2}.q.q2{grid-column:2/3}.q.q3{grid-column:3/5}
+.phasing{display:flex;flex-direction:column;gap:calc(var(--gap)*.6)}
+.foot{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-top:auto;border-top:1px solid var(--line);padding-top:calc(var(--gap)*.6)}
+.foot p{font-size:var(--t-small);max-width:none}
+.foot img{height:clamp(22px,calc(var(--u)*34),60px);width:auto;opacity:.9}
+
+/* ---------- MEASUREMENT ---------- */
+.journey{display:grid;grid-template-columns:repeat(4,1fr);gap:0 var(--gap);position:relative}
+.stg{position:relative;display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:calc(var(--gap)*.6);align-content:start;padding:calc(var(--gap)*1);background:var(--surface);border-top:3px solid var(--gold);transition:background .25s,opacity .25s;min-width:0}
+.stg .top{display:flex;align-items:center;gap:.6em}
+.stg .top .no{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);font-size:var(--t-small)}
+.stg h3{font-weight:500;font-size:calc(var(--t-h3)*1.15);line-height:1}
+.stg .beh{align-self:start;font-size:calc(var(--t-body)*1.08);color:var(--ink);line-height:1.38}
+.stg dl{display:contents}
+.stg dt{font-size:var(--t-small);color:var(--gold);margin-bottom:.15em}
+.stg dd{font-size:var(--t-small);color:var(--dim);line-height:1.4}
+.stg dd.m{color:var(--ink);font-size:calc(var(--t-small)*1.05)}
+.stg .swap .b{color:var(--ink)}
+@media (hover:hover){
+  .stg:hover,.stg:focus-visible,.stg.sel{background:var(--raise)}
+  .stg:hover .swap .a,.stg:focus-visible .swap .a{opacity:0}
+  .stg:hover .swap .b,.stg:focus-visible .swap .b{opacity:1;visibility:visible}
+}
+.stg.sel .swap .a{opacity:0}.stg.sel .swap .b{opacity:1;visibility:visible}
+.stg .swap{margin-top:0}
+.journey .link{position:absolute;top:calc(var(--gap)*1.5);width:var(--gap);height:2px;background:var(--gold);z-index:2;display:none}
+
+.outcome{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,2.6fr);gap:var(--gap);background:var(--ink);color:var(--ground);padding:calc(var(--gap)*1.1) calc(var(--gap)*1.3);align-items:center}
+.outcome h2{font-weight:500;font-size:var(--t-h3);line-height:1.1;color:var(--ground)}
+.outcome .k{color:#6B5326;display:block;margin-bottom:.35em}
+.outcome ul{list-style:none;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:var(--gap)}
+.outcome li{font-weight:500;font-size:calc(var(--t-h3)*.74);line-height:1.12;color:var(--ground);padding-left:.7em;border-left:3px solid var(--red)}
+.diag{font-size:var(--t-small);color:var(--dim);max-width:none;display:grid;grid-template-columns:auto 1fr;gap:0 .8em}
+.diag b{font-weight:500;color:var(--gold)}
+.cad{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+.cad .cs{border-top:2px solid var(--line);padding-top:calc(var(--gap)*.6);font-size:var(--t-body);color:var(--ink);position:relative}
+.cad .cs::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.cad .cs:not(:last-child)::after{content:"→";position:absolute;right:0;top:calc(var(--gap)*.6);color:var(--gold)}
+.cad-wrap{display:flex;flex-direction:column;gap:calc(var(--gap)*.5)}
+.rule{display:flex;gap:calc(var(--gap)*.9);align-items:center;border:1px solid var(--gold);padding:calc(var(--gap)*.85) calc(var(--gap)*1.1)}
+.rule .k{flex:none;color:var(--gold)}
+.rule p{color:var(--ink);max-width:none;font-size:calc(var(--t-body)*1.06)}
+
+/* ---------- narrow layouts ---------- */
+@container (max-width:1099px){
+  .phase{display:none}
+  .q .ph{display:block}
+  .q{border-top:2px solid var(--line);padding-top:var(--gap)}
+  .head{grid-template-columns:1fr;gap:var(--gap)}
+  .buckets,.journey{grid-template-columns:repeat(2,1fr)}
+  .phase .rail,.qrow,.cad{grid-template-columns:repeat(2,1fr)}
+  .q.q1,.q.q2,.q.q3{grid-column:auto}
+  .q.q3{grid-column:1/-1}
+  .outcome{grid-template-columns:1fr}
+  .outcome ul{grid-template-columns:repeat(3,auto);justify-content:start;gap:var(--gap) calc(var(--gap)*1.5)}
+}
+@container (max-width:640px){
+  .board{--gap:16px}
+  .buckets,.journey,.phase .rail,.qrow,.cad{grid-template-columns:1fr}
+  .q.q3{grid-column:auto}
+  .ceiling{grid-template-columns:1fr;gap:var(--gap)}
+  .ceil-a,.ceil-b{padding:0}
+  .bar{grid-template-columns:7.5fr 32.5fr 16.5fr 18.5fr 25fr}
+  .seg{padding-left:0;justify-content:center}
+  .seg .tx{display:none}
+  .outcome ul{grid-template-columns:1fr 1fr}
+  .rule{flex-direction:column;align-items:flex-start}
+  .foot{flex-direction:column}
+  .pstep:not(:last-child)::after,.cad .cs:not(:last-child)::after{content:"↓";top:auto;bottom:0}
+  .mast .tag{display:none}
+}
+/* touch devices have no hover: the swapped view is shown on tap via .sel (JS) */
+@media print{ .controls{display:none} body{background:var(--ground)} }
+</style>
+</head>
+<body>
+
+<div class="controls" role="region" aria-label="View controls">
+  <div class="tabs" role="tablist" aria-label="Choose visual">
+    <button class="tab" role="tab" id="tab-investment" aria-selected="true" aria-controls="investment" data-view="investment">Investment</button>
+    <button class="tab" role="tab" id="tab-measurement" aria-selected="false" aria-controls="measurement" data-view="measurement">Measurement</button>
+  </div>
+  <div class="ctrl-right">
+    <span>Hover or tap a card to see how it connects.</span>
+    <button class="btn" id="presentBtn" aria-pressed="false">Presentation mode</button>
+  </div>
+</div>
+
+<main class="stage">
+
+<!-- =============== 1. INVESTMENT =============== -->
+<section class="board on show" id="investment" role="tabpanel" aria-labelledby="tab-investment">
+  <div class="mast"><img class="wm" src="assets/logo-wordmark-transparent.png" alt="Last Crumb"><span class="tag">2027 communications plan · Every Bite. MaXXed Out.</span></div>
+
+  <div class="head">
+    <div>
+      <h1>Where the investment goes</h1>
+      <p class="sub">A focused 12-month investment designed to move people from discovery to repeat purchase.</p>
+    </div>
+    <div class="why"><p>The <b>$2M brief is a ceiling</b>, not a spending requirement. The remaining $500K is released only when campaign activity demonstrates measurable contribution to store traffic, trial, repeat purchase, or referral.</p></div>
+  </div>
+
+  <div>
+    <div class="ceiling">
+      <div class="ceil-a"><div class="hero">$1.5M</div><div class="hero-l">Committed 12-month investment</div></div>
+      <div class="ceil-b"><div class="hero">$500K</div><div class="hero-l">Held back as a conditional growth reserve</div></div>
+    </div>
+    <div class="bar" id="bar" aria-hidden="true">
+      <div class="seg s1" data-b="1"><span class="tx">1</span></div>
+      <div class="seg s2" data-b="2"><span class="tx">2</span></div>
+      <div class="seg s3" data-b="3"><span class="tx">3</span></div>
+      <div class="seg s4" data-b="4"><span class="tx">4</span></div>
+      <div class="seg s5"><span class="tx">Reserve</span></div>
+    </div>
+  </div>
+
+  <div class="buckets" id="buckets">
+    <button class="card" data-b="1" style="--c:var(--gold-deep)" aria-pressed="false">
+      <h3><span class="n">1</span>Build the system</h3>
+      <div class="alloc"><span class="pct">10%</span><span class="amt">$150,000</span></div>
+      <div class="inc"><span class="k">Includes</span><span class="v">Campaign strategy, visual system, creative production</span></div>
+      <div class="swap">
+        <div class="a"><p>Create the reusable campaign system, hero assets, product photography, video, OOH adaptations, retail materials, and toolkits required by every activation.</p></div>
+        <div class="b"><p><span class="k">Why it comes first</span>Every activation in buckets 2, 3 and 4 draws on these shared assets.</p></div>
+      </div>
+    </button>
+    <button class="card" data-b="2" style="--c:var(--gold)" aria-pressed="false">
+      <h3><span class="n">2</span>Create discovery</h3>
+      <div class="alloc"><span class="pct">43%</span><span class="amt">$650,000</span></div>
+      <div class="inc"><span class="k">Includes</span><span class="v">The XX Files, The EXXhibit, XX Marks the Spot</span></div>
+      <div class="swap">
+        <div class="a"><p>Make Last Crumb visible, intriguing, and easy to find across paid digital, local search, sensory OOH, and commuter environments.</p></div>
+        <div class="b"><p><span class="k">Measured through</span>Awareness, branded search lift, completed views, QR scans, Maps direction requests, store-page visits.</p></div>
+      </div>
+    </button>
+    <button class="card" data-b="3" style="--c:var(--ink)" aria-pressed="false">
+      <h3><span class="n">3</span>Drive trial</h3>
+      <div class="alloc"><span class="pct">22%</span><span class="amt">$330,000</span></div>
+      <div class="inc"><span class="k">Includes</span><span class="v">The XXclusive, sampling pop-ups, The XX Archives</span></div>
+      <div class="swap">
+        <div class="a"><p>Convert curiosity into product experience, first purchase, and a reason to return.</p></div>
+        <div class="b"><p><span class="k">Measured through</span>Attendance, samples-to-purchase conversion, first purchases, repeat purchase.</p></div>
+      </div>
+    </button>
+    <button class="card" data-b="4" style="--c:var(--red)" aria-pressed="false">
+      <h3><span class="n">4</span>Prove and extend</h3>
+      <div class="alloc"><span class="pct">25%</span><span class="amt">$370,000</span></div>
+      <div class="inc"><span class="k">Includes</span><span class="v">Collaborations, neighborhood partnerships, creator and PR activity, The XX Factor, referral, measurement, and contingency</span></div>
+      <div class="swap">
+        <div class="a"><p>Build credibility, create owned relationships, learn what works, and preserve flexibility to scale effective activity.</p></div>
+        <div class="b"><p><span class="k">Measured through</span>Referral participation, CRM sign-ups, 60/90-day return, awareness.</p></div>
+      </div>
+    </button>
+  </div>
+
+  <div class="phasing">
+    <div class="phase"><div class="rail">
+      <div class="pstep">Launch</div><div class="pstep">Activate</div><div class="pstep">Optimize</div><div class="pstep">Scale</div>
+    </div></div>
+    <div class="qrow">
+      <div class="q q1"><span class="ph">Launch</span><b>Q1</b>Launch creative, The XX Files, sensory OOH, first XXclusive activation</div>
+      <div class="q q2"><span class="ph">Activate</span><b>Q2</b>Sampling, in-store discovery, numbered collection</div>
+      <div class="q q3"><span class="ph">Optimize → Scale</span><b>Q3–Q4</b>Collaborations, neighborhood partnerships, referrals, CRM, repeat-visit activity</div>
+    </div>
+  </div>
+
+  <div class="foot"><p>Detailed line-item allocations remain in the written budget and appendix. Bar width is proportional to the $2M ceiling; percentages are shares of the $1.5M commitment.</p></div>
+</section>
+
+<!-- =============== 2. MEASUREMENT =============== -->
+<section class="board" id="measurement" role="tabpanel" aria-labelledby="tab-measurement" hidden>
+  <div class="mast"><img class="wm" src="assets/logo-wordmark-transparent.png" alt="Last Crumb"><span class="tag">2027 communications plan · Every Bite. MaXXed Out.</span></div>
+
+  <div class="head">
+    <div>
+      <h1>How we know it worked</h1>
+      <p class="sub">The campaign is evaluated by the behavior it creates—not by reach alone.</p>
+    </div>
+    <div class="why"><p>Each stage asks one question: what did people <b>do</b> next? Every tactic and every measure below is tied to a behavior, not to a number of impressions.</p></div>
+  </div>
+
+  <div class="journey" id="journey">
+    <button class="stg" data-s="1" aria-pressed="false">
+      <div class="top"><span class="no">1</span><h3>Notice</h3></div>
+      <div class="beh">People become aware of Last Crumb and remember the brand.</div>
+      <dl>
+        <div class="swap"><div class="a"><dt>Tactics</dt><dd>The XX Files, creators, PR</dd></div>
+          <div class="b"><dt>Funded through</dt><dd>Create discovery · Prove and extend</dd></div></div>
+        <div><dt>Most important measures</dt><dd class="m">Awareness, branded search lift, completed views</dd></div>
+      </dl>
+    </button>
+    <button class="stg" data-s="2" aria-pressed="false">
+      <div class="top"><span class="no">2</span><h3>Seek out</h3></div>
+      <div class="beh">People look for the store, the product, or the next clue.</div>
+      <dl>
+        <div class="swap"><div class="a"><dt>Tactics</dt><dd>The EXXhibit, XX Marks the Spot, local search</dd></div>
+          <div class="b"><dt>Funded through</dt><dd>Create discovery</dd></div></div>
+        <div><dt>Most important measures</dt><dd class="m">QR scans, Maps direction requests, store-page visits</dd></div>
+      </dl>
+    </button>
+    <button class="stg" data-s="3" aria-pressed="false">
+      <div class="top"><span class="no">3</span><h3>Try</h3></div>
+      <div class="beh">People visit, sample, and make a first purchase.</div>
+      <dl>
+        <div class="swap"><div class="a"><dt>Tactics</dt><dd>The XXclusive, sampling pop-ups, product experience</dd></div>
+          <div class="b"><dt>Funded through</dt><dd>Drive trial</dd></div></div>
+        <div><dt>Most important measures</dt><dd class="m">Attendance, samples-to-purchase conversion, first purchases</dd></div>
+      </dl>
+    </button>
+    <button class="stg" data-s="4" aria-pressed="false">
+      <div class="top"><span class="no">4</span><h3>Return</h3></div>
+      <div class="beh">People purchase again, refer someone, or remain connected to the brand.</div>
+      <dl>
+        <div class="swap"><div class="a"><dt>Tactics</dt><dd>The XX Archives, The XX Factor, Accomplices in EXXcess, partnerships</dd></div>
+          <div class="b"><dt>Funded through</dt><dd>Drive trial · Prove and extend</dd></div></div>
+        <div><dt>Most important measures</dt><dd class="m">Repeat purchase, referral participation, CRM sign-ups, 60/90-day return</dd></div>
+      </dl>
+    </button>
+  </div>
+
+  <div class="outcome">
+    <h2><span class="k">Primary business outcomes</span>What the plan is held to</h2>
+    <ul>
+      <li>Foot traffic</li><li>First-time trial</li><li>Repeat purchase</li><li>Brand differentiation</li><li>Perceived value</li>
+    </ul>
+  </div>
+  <p class="diag"><b>Diagnostic signals</b><span>Views, likes, reach, and impressions matter only when connected to awareness, consideration, store intent, visits, trial, or repeat purchase.</span></p>
+
+  <div class="cad-wrap">
+    <span class="k">Measurement cadence</span>
+    <div class="cad"><div class="cs">Q1 baseline</div><div class="cs">Weekly launch checks</div><div class="cs">Monthly reviews</div><div class="cs">30/60/90-day optimization</div></div>
+  </div>
+
+  <div class="rule"><span class="k">Decision rule</span><p>If activity creates attention but does not improve store intent, trial, return behavior, or referral, revise the execution or shift funding toward stronger store-driving activity.</p></div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+  const boards={investment:$('#investment'),measurement:$('#measurement')};
+  function show(v,push){
+    if(!boards[v]) v='investment';
+    Object.entries(boards).forEach(([k,b])=>{
+      const on=k===v;
+      b.hidden=!on; b.classList.toggle('on',on);
+      if(on){ b.classList.remove('show'); requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('show'))); }
+    });
+    $$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.view===v));
+    if(push) history.replaceState(null,'','#'+v+(document.body.classList.contains('present')?'&present':''));
+  }
+  function setPresent(on){
+    document.body.classList.toggle('present',on);
+    $('#presentBtn').setAttribute('aria-pressed',on);
+    const v=$('.tab[aria-selected=true]').dataset.view;
+    history.replaceState(null,'','#'+v+(on?'&present':''));
+    if(on && document.documentElement.requestFullscreen && !/headless/i.test(navigator.userAgent)) document.documentElement.requestFullscreen().catch(()=>{});
+    if(!on && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  }
+  $$('.tab').forEach(t=>t.addEventListener('click',()=>show(t.dataset.view,true)));
+  $('#presentBtn').addEventListener('click',()=>setPresent(true));
+  addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.classList.contains('present')) setPresent(false); if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ if(document.body.classList.contains('present')) show($('.tab[aria-selected=true]').dataset.view==='investment'?'measurement':'investment',true);} });
+  document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&document.body.classList.contains('present')) setPresent(false); });
+
+  // selection (tap / keyboard) + hover link between cards and the allocation bar
+  const bar=$('#bar'), bk=$('#buckets');
+  function pick(group,attr,el){
+    const was=el.classList.contains('sel');
+    $$('.sel',group).forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-pressed','false')});
+    if(!was){ el.classList.add('sel'); el.setAttribute('aria-pressed','true'); }
+    return !was;
+  }
+  function barFocus(b){
+    $$('.seg',bar).forEach(s=>s.classList.toggle('hot',!!b&&s.dataset.b===b));
+    bar.classList.toggle('focus',!!b);
+    bk.classList.toggle('focus',!!$('.card.sel',bk));
+  }
+  $$('.card',bk).forEach(c=>{
+    c.addEventListener('mouseenter',()=>barFocus(c.dataset.b));
+    c.addEventListener('focus',()=>barFocus(c.dataset.b));
+    c.addEventListener('mouseleave',()=>{const s=$('.card.sel',bk);barFocus(s?s.dataset.b:null)});
+    c.addEventListener('blur',()=>{const s=$('.card.sel',bk);barFocus(s?s.dataset.b:null)});
+    c.addEventListener('click',()=>{const on=pick(bk,'b',c);barFocus(on?c.dataset.b:null)});
+  });
+  $$('.seg[data-b]',bar).forEach(s=>s.addEventListener('mouseenter',()=>barFocus(s.dataset.b)));
+  bar.addEventListener('mouseleave',()=>{const s=$('.card.sel',bk);barFocus(s?s.dataset.b:null)});
+  const jr=$('#journey');
+  $$('.stg',jr).forEach(c=>c.addEventListener('click',()=>pick(jr,'s',c)));
+
+  const h=(location.hash||'').replace('#','').split('&');
+  show(h[0]||'investment',false);
+  if(h.includes('present')) { document.body.classList.add('present'); $('#presentBtn').setAttribute('aria-pressed',true); }
+})();
+</script>
+</body>
+</html>
