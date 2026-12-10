@@ -145,70 +145,50 @@ def group_names(slide, names):
 
 # ================================================================ SLIDE 3
 s3 = prs.slides.add_slide(BLANK)
-base(s3, "BACKGROUND  ·  THE SHIFT", 3)
-# chapter tracker (opening signal)
+bg = s3.background.fill; bg.solid(); bg.fore_color.rgb = rgb("0A0A0A")
+# warm-to-black backdrop, then the hero cookie (bleeds off right edge)
+glowbg = rect(s3, "slide03_backdrop", 0, 0, 1440, 810, fill="0A0A0A")
+glowbg.fill.gradient(); glowbg.fill.gradient_angle = 0
+st = glowbg.fill.gradient_stops
+st[0].color.rgb = rgb("050505"); st[0].position = 0.0
+st[1].color.rgb = rgb("1A1511"); st[1].position = 1.0
+hero = pic(s3, "slide03_cookie_hero", "assets/slide03_cookie_hero.png", 820, 0, 620, 810)
+# chapter signal (small, top-left)
 chapters = ["BUSINESS CONTEXT", "SITUATION ANALYSIS", "STRATEGY", "TACTICS", "BUDGET", "MEASUREMENT"]
-cx = 80; cw = 1280 / 6
+cw = 150
 for i, c in enumerate(chapters):
     on = i == 0
-    rect(s3, f"chapter_bar_{i+1}", cx + i * cw, 84, cw - 16, 4, fill=RED if on else GREY)
-    text(s3, f"chapter_label_{i+1}", cx + i * cw, 96, cw - 16, 16, f"{i+1:02d}  {c}", size=11,
-         color=CREAM if on else "6B6B6B", font=MONO, bold=on, spc=120)
-text(s3, "title", 80, 138, 1180, 112,
-     [[("Last Crumb is moving from ", {}), ("online scarcity", {"color": RED}), ("\vto New York retail", {})]],
-     size=46, bold=True, line_spacing=1.0)
-text(s3, "subtitle", 80, 254, 1100, 30,
-     "The communications challenge changes when discovery has to become repeatable store behavior.", size=19, color=DIM)
+    rect(s3, f"chapter_bar_{i+1}", 80 + i * cw, 44, cw - 14, 3, fill=RED if on else "2A2A2A")
+    text(s3, f"chapter_label_{i+1}", 80 + i * cw, 54, cw - 14, 14, f"{i+1:02d} {c}", size=8.5,
+         color=CREAM if on else "5E5E5E", font=MONO, bold=on, spc=60)
+text(s3, "title", 80, 112, 1000, 80, "LAST CRUMB IN NEW YORK", size=62, bold=True, color=CREAM)
+text(s3, "footer_slide_number", 80, 780, 100, 16, "03", size=10, color="8A8478", font=MONO, spc=200)
 
-PY = 330  # panel top
-# beat 1 — where Last Crumb was
-b1_bar = rect(s3, "slide03_existing_state_bar", 80, PY, 4, 380, fill=RED)
-b1_img = pic(s3, "slide03_existing_state_image", "assets/slide03_existing_state.jpg", 100, PY, 340, 224)
-b1_lab = text(s3, "slide03_existing_state_label", 100, PY + 246, 340, 20, "01  WHERE LAST CRUMB WAS", size=14, color=GOLD, font=MONO, bold=True, spc=200)
-b1_txt = text(s3, "slide03_existing_state_copy", 100, PY + 278, 340, 100,
-              "Limited drops and premium boxes create online desire.", size=26, bold=True)
-# beat 2 — expansion
-X2 = 520
-b2_bar = rect(s3, "slide03_expansion_bar", X2, PY, 4, 380, fill=GOLD)
-b2_lab = text(s3, "slide03_expansion_label", X2 + 20, PY + 246, 340, 20, "02  THE EXPANSION", size=14, color=GOLD, font=MONO, bold=True, spc=200)
-b2_txt = text(s3, "slide03_expansion_copy", X2 + 20, PY + 278, 340, 100, "Recurring retail presence.", size=26, bold=True)
-# route cue
-ry = PY + 112
-b2_l1 = line(s3, "slide03_expansion_route_line", X2 + 60, ry, X2 + 300, ry, color=GOLD, w=3, arrow=True)
-b2_d1 = rect(s3, "slide03_expansion_dot_williamsburg", X2 + 46, ry - 14, 28, 28, fill=GOLD, shape=MSO_SHAPE.OVAL)
-b2_d2 = rect(s3, "slide03_expansion_dot_manhattan", X2 + 292, ry - 14, 28, 28, fill=BLACK, line=GOLD, lw=3, shape=MSO_SHAPE.OVAL)
-b2_t1 = text(s3, "slide03_expansion_city_williamsburg", X2 + 20, ry + 28, 160, 40, "WILLIAMSBURG", size=15, bold=True, font=MONO, spc=100)
-b2_t2 = text(s3, "slide03_expansion_city_manhattan", X2 + 200, ry + 28, 160, 40, "MANHATTAN", size=15, bold=True, font=MONO, spc=100, align=PP_ALIGN.RIGHT)
-# beat 3 — new challenge
-X3 = 960
-b3_panel = rect(s3, "slide03_challenge_panel", X3, PY, 400, 380, fill=RED)
-b3_lab = text(s3, "slide03_challenge_label", X3 + 32, PY + 32, 336, 20, "03  THE NEW CHALLENGE", size=14, color=CREAM, font=MONO, bold=True, spc=200)
-b3_txt = text(s3, "slide03_challenge_copy", X3 + 32, PY + 76, 336, 170,
-              "Create repeatable reasons to visit, try, and return.", size=38, bold=True, color=CREAM, line_spacing=1.0)
-chips = []
-for i, w_ in enumerate(["VISIT", "TRY", "RETURN"]):
-    cxx = X3 + 32 + i * 112
-    chips.append(rect(s3, f"slide03_challenge_chip_{w_.lower()}_box", cxx, PY + 300, 100, 44, fill=BLACK))
-    chips.append(text(s3, f"slide03_challenge_chip_{w_.lower()}", cxx, PY + 300, 100, 44, w_, size=14, bold=True, font=MONO,
-                      align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, spc=200, color=CREAM))
-# connectors between beats
-c12 = line(s3, "slide03_connector_1_2", 452, PY + 112, 508, PY + 112, color=GOLD, w=3, arrow=True)
-c23 = line(s3, "slide03_connector_2_3", 892, PY + 112, 948, PY + 112, color=GOLD, w=3, arrow=True)
-
-add_builds(s3, [
-    [b1_bar, b1_img, b1_lab, b1_txt],
-    [b2_bar, c12, b2_lab, b2_txt, b2_l1, b2_d1, b2_d2, b2_t1, b2_t2],
-    [c23, b3_panel, b3_lab, b3_txt],
-    chips,
-])
+beats = [
+    ("slide03_existing_state", "WHERE IT STARTED", [("Limited online drops.", {})], 258),
+    ("slide03_expansion", "WHERE IT IS NOW", [("Williamsburg is the first step.", {})], 424),
+    ("slide03_challenge", "THE OPPORTUNITY", [("Make the ", {}), ("$8", {"color": RED}), (" cookie worth the trip.", {})], 590),
+]
+timeline = line(s3, "slide03_timeline_rule", 90, 292, 90, 292, color=RED, w=3)  # placeholder, replaced below
+s3.shapes._spTree.remove(timeline._element)
+steps = []
+for i, (nm, lab, copy_, y) in enumerate(beats):
+    dot = rect(s3, f"{nm}_dot", 80, y + 4, 20, 20, fill=RED, shape=MSO_SHAPE.OVAL)
+    parts = [dot]
+    if i < 2:
+        parts.append(line(s3, f"{nm}_rule", 90, y + 24, 90, y + 24 + 142, color=RED, w=3))
+    parts.append(text(s3, f"{nm}_label", 128, y, 700, 30, lab, size=20, bold=True, color=CREAM, spc=80))
+    parts.append(text(s3, f"{nm}_copy", 128, y + 34, 840, 80, [copy_], size=46, bold=True, color=CREAM))
+    steps.append(parts)
+add_builds(s3, steps)
 notes(s3, """SPEAKER CUE
 Before we get into the research, let's establish where Last Crumb is today and how the business is changing.
-Last Crumb began with an online, scarcity-driven model. As the brand moves from Williamsburg toward broader Manhattan retail, the communications challenge changes: discovery now has to become repeatable store behavior.
+Last Crumb began with an online, scarcity-driven model of limited drops. As the brand moves from Williamsburg toward broader Manhattan retail, the communications challenge changes: discovery now has to become repeatable store behavior. The opportunity is to make the $8 cookie worth the trip.
 
-BUILD (4 clicks): 1 existing state -> 2 Williamsburg to Manhattan -> 3 new challenge -> 4 visit / try / return.
-CHAPTER TRACKER: chapters are introduction/business context, situation analysis, strategy, tactics, budget, measurement. Chapter 1 is active.
-IMAGE: slide03_existing_state_image = brand/photos/cookie-gift-box.png (Last Crumb Cookie Gift Box, from the project brand kit), cropped. Replaceable.
-Copy source: current deck slide 3 (The Shift / The Expansion / The Opportunity); campaign tactic names intentionally absent.""")
+BUILD (3 clicks): where it started -> where it is now -> the opportunity.
+CHAPTER TRACKER (top-left): introduction/business context, situation analysis, strategy, tactics, budget, measurement. Chapter 1 active.
+IMAGE: slide03_cookie_hero = the Last Crumb Original (OG) chocolate-chunk cookie cutout, public/cookies/og.webp (1536 px, transparent), rotated, color-punched, with soft shadow/warm glow baked in, positioned to bleed off the right edge. Replaceable.
+Layout reference: ChatGPT mock supplied by the team; the photo is the real product, not the generated one.""")
 
 # ================================================================ SLIDE 4
 s4 = prs.slides.add_slide(BLANK)

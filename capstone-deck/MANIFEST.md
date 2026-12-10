@@ -8,7 +8,7 @@ None. No images were downloaded from the web, so there are no external URLs or l
 ## Images used (all already in the deck / project brand kit)
 | Slide | Object | Source |
 |---|---|---|
-| 3 | `slide03_existing_state_image` | `brand/photos/cookie-gift-box.png` (Last Crumb gift box, project brand kit), cropped |
+| 3 | `slide03_cookie_hero` | `public/cookies/og.webp` (Last Crumb OG cookie, 1536 px transparent cutout), recolored/shadowed, bleeds off right edge |
 | 6 | `slide06_tasting_image` | Fabrik DUMBO tasting photo already embedded in the current deck's slide 6 (table shot), cropped, brightness −12% |
 | 4, 5 | — | typography/shapes only |
 
