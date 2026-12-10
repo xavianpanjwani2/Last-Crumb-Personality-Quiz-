@@ -234,7 +234,7 @@ e2 = text(s5, "slide05_extension_interviews", RX, 548, 560, 50, "In-depth interv
 e2c = text(s5, "slide05_extension_interviews_caption", RX, 600, 520, 70,
            "Dessert enthusiasts, employees, and\vpeople outside Last Crumb\u2019s Williamsburg store.", size=22, color=DIM, line_spacing=1.1)
 # --- storefront scene: ElevenLabs gpt-image-2.5-sunburst flat illustration on black
-V = [pic(s5, "slide05_storefront_scene", "assets/slide05_storefront_scene.png", 1010, 512, 350, 224)]
+V = [pic(s5, "slide05_storefront_scene", "assets/slide05_storefront_scene.png", 980, 546, 380, 190)]
 add_builds(s5, [[t5, f5_head] + f5_items, [bar5, g_lab, g_head], [e1, e2, e2c] + V])
 notes(s5, """SPEAKER CUE
 We built from the shared research foundation, then went closer to the market. In addition to the survey, focus group, and audience analysis, we extended the work through interviews, direct observation, and category research.
@@ -242,7 +242,7 @@ We built from the shared research foundation, then went closer to the market. In
 BUILD (3 clicks): methodology + research across teams -> Gilded Apple research headline -> desk/category research, interviews and the storefront visual.
 FRAMING: additive. Do not say the team "took matters into its own hands."
 FACTS (current deck slide 5): online survey 400 respondents; Zoom focus group 5 participants; quantitative and qualitative audience analysis; desk and category research; in-depth interviews with dessert enthusiasts, employees, and people outside the Williamsburg store. Nothing invented.
-VISUAL: slide05_storefront_scene = flat illustration (two people talking outside a Last Crumb shop) generated with ElevenLabs gpt-image-2.5-sunburst in the brand palette on black; replaces the engraving in the reference. Window copy ("Cookies / Brownies / Good People") was written by the model, not by the team: crop or replace if unwanted. Full-frame original: assets/src-slide05-scene-elevenlabs-full.png.
+VISUAL: slide05_storefront_scene = flat illustration of a matte-black Last Crumb storefront with two people talking out front, generated with ElevenLabs (gpt-image-2.5-sunburst) with NO text; the real wordmark (brand/site/images/nav-logo.png, strike-through intact) and the real circle face mark (mark-face.svg) were composited on top so the branding is exact. Base art: assets/src-slide05-scene-elevenlabs-full.png.
 Layout reference: ChatGPT mock supplied by the team.""")
 
 # ================================================================ SLIDE 6
