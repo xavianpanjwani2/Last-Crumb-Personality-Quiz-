@@ -201,7 +201,9 @@ def outcome4(tag, x, city, big, cap1, cap2):
 w_parts = outcome4("williamsburg", 80, "WILLIAMSBURG", "+15%", "Foot traffic", "vs. 2026")
 w_parts.append(pic(s4, "slide04_williamsburg_storefront", "assets/slide04_williamsburg_storefront.png", 436, 404, 310, 253))
 m_parts = outcome4("manhattan", 760, "MANHATTAN", "40 \u2192 120", "Average daily shoppers per store", "Q1 to Q4 2027")
-m_parts.append(pic(s4, "slide04_manhattan_bag_icon", "assets/slide04_manhattan_bag_outline.png", 1286, 476, 74, 94))
+for _i,(_w,_h) in enumerate([(47,60),(60,76),(74,94),(93,118)]):
+    _x=1360-sum(w for w,_ in [(47,60),(60,76),(74,94),(93,118)][_i:])-18*(3-_i)
+    m_parts.append(pic(s4, "slide04_manhattan_bag_%d" % (_i+1), "assets/slide04_manhattan_bag_outline.png", _x, 462-_h, _w, _h))
 add_builds(s4, [[t4], [sub4], [rule4, lab4] + w_parts, m_parts])
 notes(s4, """SPEAKER CUE
 The brief is not asking us to generate attention for its own sake. It is asking communications to build awareness, make the premium value clear, and differentiate Last Crumb in New York, so that behavior changes in the stores.
