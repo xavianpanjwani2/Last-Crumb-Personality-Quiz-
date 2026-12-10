@@ -10,7 +10,8 @@ None. No images were downloaded from the web, so there are no external URLs or l
 |---|---|---|
 | 3 | `slide03_cookie_hero` | `public/cookies/og.webp` (Last Crumb OG cookie, 1536 px transparent cutout), recolored/shadowed, bleeds off right edge |
 | 6 | `slide06_tasting_image` | Fabrik DUMBO tasting photo already embedded in the current deck's slide 6 (table shot), cropped, brightness −12% |
-| 4, 5 | — | typography/shapes only |
+| 4 | `slide04_williamsburg_water_tower`, `slide04_manhattan_skyline` | `map/assets/icon-water-tower.png`, crop of `map/assets/skyline-1.png` (project engravings) |
+| 5 | — | typography/shapes only |
 
 Gap: there is no competitor-store observation photography in the deck or project. Slide 6's right panel is an editable 17-tile contact sheet (`slide06_ethnography_store_01…17`) with "17 stores · 7 brands". Drop real store photos over the tiles when available.
 

@@ -184,46 +184,32 @@ Layout reference: ChatGPT mock supplied by the team; the photo is the real produ
 
 # ================================================================ SLIDE 4
 s4 = prs.slides.add_slide(BLANK)
-base(s4, "BACKGROUND  ·  THE ASK", 4)
-title(s4, [[("The communications job is to turn\v", {}), ("awareness", {"color": RED}), (" into store behavior", {})]],
-      "The brief connects three communications objectives to two measurable retail outcomes.")
-OY = 300
-objs = ["Build awareness", "Clarify premium value", "Differentiate in New York"]
-obj_shapes = []
-for i, o in enumerate(objs):
-    x = 80 + i * 436
-    box = rect(s4, f"slide04_objective_{i+1}_card", x, OY, 408, 92, fill=PANEL, line=LINEG, lw=0.75)
-    bar = rect(s4, f"slide04_objective_{i+1}_bar", x, OY, 4, 92, fill=RED)
-    num = text(s4, f"slide04_objective_{i+1}_number", x + 28, OY + 14, 60, 18, f"0{i+1}", size=14, color=GOLD, font=MONO, bold=True, spc=200)
-    tx = text(s4, f"slide04_objective_{i+1}_text", x + 28, OY + 40, 360, 40, o, size=28, bold=True)
-    obj_shapes.append([box, bar, num, tx])
-# bridge
-BY = 424
-br_l = line(s4, "slide04_bridge_rule_left", 80, BY + 10, 380, BY + 10, color=GOLD, w=1.5)
-br_t = text(s4, "slide04_bridge_label", 400, BY, 640, 20, "WHAT THE BUSINESS SHOULD SEE", size=14, color=GOLD, font=MONO, bold=True, spc=300, align=PP_ALIGN.CENTER)
-br_r = line(s4, "slide04_bridge_rule_right", 1060, BY + 10, 1360, BY + 10, color=GOLD, w=1.5)
-# outcomes
-WY = 468
-def outcome(idx, x, city, big, cap, tag):
-    p_ = rect(s4, f"slide04_outcome_{tag}_panel", x, WY, 622, 200, fill=PANEL, line=LINEG, lw=0.75)
-    t_ = rect(s4, f"slide04_outcome_{tag}_topbar", x, WY, 622, 5, fill=GOLD)
-    c_ = text(s4, f"slide04_outcome_{tag}_city", x + 32, WY + 26, 400, 20, city, size=15, color=CREAM, font=MONO, bold=True, spc=300)
-    b_ = text(s4, f"slide04_outcome_{tag}_number", x + 32, WY + 50, 560, 100, big, size=84, bold=True, color=GOLD, line_spacing=0.9)
-    k_ = text(s4, f"slide04_outcome_{tag}_caption", x + 32, WY + 152, 560, 40, cap, size=20, color=CREAM)
-    return [p_, t_, c_, b_, k_]
-out_w = outcome(0, 80, "WILLIAMSBURG", "+15%", "foot traffic vs. 2026", "williamsburg")
-out_m = outcome(1, 738, "MANHATTAN", "40 → 120", "average daily shoppers per store, Q1 to Q4 2027", "manhattan")
-close = text(s4, "slide04_closing_statement", 80, 700, 1280, 34,
-             [[("Awareness only matters when it changes ", {"font": SERIF, "italic": True, "color": CREAM}),
-               ("behavior in the stores.", {"font": SERIF, "italic": True, "color": RED})]], size=26, align=PP_ALIGN.CENTER)
-add_builds(s4, [obj_shapes[0], obj_shapes[1], obj_shapes[2], [br_l, br_t, br_r] + out_w, out_m, [close]])
+bg = s4.background.fill; bg.solid(); bg.fore_color.rgb = rgb(BLACK)
+text(s4, "label_section", 80, 52, 600, 28, "THE ASK", size=24, bold=True, color=CREAM, spc=100)
+text(s4, "footer_slide_number", 80, 780, 100, 16, "04", size=10, color="8A8478", font=MONO, spc=200)
+t4 = text(s4, "slide04_title", 80, 92, 1280, 150, "Drive foot traffic as Last Crumb\vexpands into Manhattan.", size=68, bold=True, color=CREAM, line_spacing=0.98)
+sub4 = text(s4, "slide04_subtitle", 80, 268, 1280, 36, "Build awareness, make the value clear, and give people a reason to choose Last Crumb.", size=26, bold=True, color=CREAM)
+rule4 = line(s4, "slide04_rule", 80, 334, 1360, 334, color=CREAM, w=1.5)
+lab4 = text(s4, "slide04_targets_label", 80, 356, 800, 30, "2027 FOOT TRAFFIC TARGETS", size=24, bold=True, color=CREAM, spc=60)
+
+def outcome4(tag, x, city, big, cap1, cap2):
+    return [
+        text(s4, f"slide04_{tag}_city", x, 422, 400, 36, city, size=32, bold=True, color=CREAM, spc=40),
+        text(s4, f"slide04_{tag}_number", x, 460, 640, 150, big, size=132, bold=True, color=RED, line_spacing=0.9),
+        text(s4, f"slide04_{tag}_caption", x, 622, 600, 100, [[(cap1, {"bold": True})], [(cap2, {"size": 30, "bold": False})]], size=32, color=CREAM, line_spacing=1.05),
+    ]
+w_parts = outcome4("williamsburg", 80, "WILLIAMSBURG", "+15%", "Foot traffic", "vs. 2026")
+w_parts.append(pic(s4, "slide04_williamsburg_water_tower", "assets/slide04_williamsburg_water_tower.png", 470, 404, 190, 306))
+m_parts = outcome4("manhattan", 760, "MANHATTAN", "40 \u2192 120", "Average daily shoppers per store", "Q1 to Q4 2027")
+m_parts.append(pic(s4, "slide04_manhattan_skyline", "assets/slide04_manhattan_skyline.png", 1010, 330, 350, 156))
+add_builds(s4, [[t4], [sub4], [rule4, lab4] + w_parts, m_parts])
 notes(s4, """SPEAKER CUE
 The brief is not asking us to generate attention for its own sake. It is asking communications to build awareness, make the premium value clear, and differentiate Last Crumb in New York, so that behavior changes in the stores.
 
-BUILD (6 clicks): objective 1, objective 2, objective 3 -> bridge + Williamsburg outcome -> Manhattan outcome -> closing statement.
-NUMBERS (copied from current deck slide 4 / approved brief): Williamsburg +15% foot traffic vs. 2026; Manhattan 40 -> 120 average daily shoppers per store, Q1 to Q4 2027.
-Objectives are the three levers named in the deck's Ask (greater brand awareness, a compelling value proposition, differentiated brand positioning), shortened. The numerical targets are visually separated as business outcomes.
-No images used.""")
+BUILD (4 clicks): headline -> the communications job (subtitle) -> 2027 targets + Williamsburg -> Manhattan.
+NUMBERS (current deck slide 4 / approved brief): Williamsburg +15% foot traffic vs. 2026; Manhattan 40 -> 120 average daily shoppers per store, Q1 to Q4 2027. Targets are business outcomes, separate from the communications job in the subtitle.
+WORDING NOTE: the ChatGPT layout reference captioned Williamsburg "Daily shoppers vs. 2026"; the source deck says foot traffic, so the caption reads "Foot traffic vs. 2026".
+IMAGES: slide04_williamsburg_water_tower = map/assets/icon-water-tower.png (project engraving, Williamsburg rooftop water tower); slide04_manhattan_skyline = crop of map/assets/skyline-1.png (project engraving, Empire State / downtown), black fade-masked. Both are replaceable.""")
 
 # ================================================================ SLIDE 5
 s5 = prs.slides.add_slide(BLANK)
