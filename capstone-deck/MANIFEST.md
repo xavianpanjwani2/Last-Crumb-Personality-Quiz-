@@ -11,7 +11,7 @@ None. No images were downloaded from the web, so there are no external URLs or l
 | 3 | `slide03_cookie_hero` | `public/cookies/og.webp` (Last Crumb OG cookie, 1536 px transparent cutout), recolored/shadowed, bleeds off right edge |
 | 6 | `slide06_tasting_image` | Fabrik DUMBO tasting photo already embedded in the current deck's slide 6 (table shot), cropped, brightness −12% |
 | 4 | `slide04_williamsburg_storefront`, `slide04_manhattan_bag_icon` (assets/slide04_manhattan_bag_outline.png) | Storefront: `brand/photos/last-crumb-storefront.png`, cropped (a rendered mock-up, not a photo). Bag icon: white outline shopping bag drawn in PIL with the real circle face mark `brand/site/images/mark-face.svg` rasterized in the middle (illustrative). No web images used. |
-| 5 | `slide05_scene_*` (storefront scene), `assets/slide05_face_mark.png` | Scene built from native editable shapes in brand colors; circle face mark = `brand/site/images/mark-face.svg` rasterized white. No external or AI-generated images. |
+| 5 | `slide05_storefront_scene` | AI-generated: ElevenLabs gpt-image-2.5-sunburst flat illustration (brand palette on black), cropped; full original `assets/src-slide05-scene-elevenlabs-full.png`. Window copy in the image was written by the model. No web images. |
 
 Gap: there is no competitor-store observation photography in the deck or project. Slide 6's right panel is an editable 17-tile contact sheet (`slide06_ethnography_store_01…17`) with "17 stores · 7 brands". Drop real store photos over the tiles when available.
 

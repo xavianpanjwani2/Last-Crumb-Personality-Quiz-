@@ -233,30 +233,8 @@ e1 = text(s5, "slide05_extension_desk", RX, 470, 560, 50, "Desk and category res
 e2 = text(s5, "slide05_extension_interviews", RX, 548, 560, 50, "In-depth interviews", size=40, bold=True, color=CREAM)
 e2c = text(s5, "slide05_extension_interviews_caption", RX, 600, 520, 70,
            "Dessert enthusiasts, employees, and\vpeople outside Last Crumb\u2019s Williamsburg store.", size=22, color=DIM, line_spacing=1.1)
-# --- modern flat storefront scene (native shapes, brand palette)
-V = []
-GY = 722
-V.append(line(s5, "slide05_scene_ground", 1040, GY, 1360, GY, color=CREAM, w=1.5))
-V.append(rect(s5, "slide05_scene_building", 1160, 520, 200, GY - 520, fill=PANEL, line=CREAM, lw=1.5))
-awn = rect(s5, "slide05_scene_awning", 1150, 520, 220, 44, fill=RED)
-V.append(awn)
-V.append(text(s5, "slide05_scene_sign", 1160, 530, 200, 24, "LAST CRUMB", size=15, bold=True, color=CREAM, font=MONO, align=PP_ALIGN.CENTER, spc=200))
-V.append(rect(s5, "slide05_scene_window", 1176, 596, 100, 96, fill=BLACK, line=CREAM, lw=1.25))
-V.append(pic(s5, "slide05_scene_window_mark", "assets/slide05_face_mark.png", 1204, 618, 44, 44))
-V.append(rect(s5, "slide05_scene_door", 1296, 596, 48, GY - 596, fill=BLACK, line=CREAM, lw=1.25))
-def person(tag, x, bag=False):
-    p = []
-    p.append(rect(s5, f"slide05_scene_{tag}_head", x + 6, 598, 26, 26, fill=CREAM, shape=MSO_SHAPE.OVAL))
-    p.append(rect(s5, f"slide05_scene_{tag}_body", x, 630, 38, 68, fill=CREAM, shape=MSO_SHAPE.ROUNDED_RECTANGLE))
-    p.append(rect(s5, f"slide05_scene_{tag}_leg1", x + 6, 696, 10, GY - 696, fill=CREAM))
-    p.append(rect(s5, f"slide05_scene_{tag}_leg2", x + 22, 696, 10, GY - 696, fill=CREAM))
-    if bag:
-        p.append(rect(s5, f"slide05_scene_{tag}_bag", x + 32, 668, 20, 26, fill=RED))
-    return p
-V += person("a", 1064) + person("b", 1118, bag=True)
-bub = rect(s5, "slide05_scene_bubble", 1074, 520, 84, 56, fill=BLACK, line=CREAM, lw=1.5, shape=MSO_SHAPE.ROUNDED_RECTANGULAR_CALLOUT)
-V.append(bub)
-V.append(pic(s5, "slide05_scene_bubble_mark", "assets/slide05_face_mark.png", 1096, 528, 38, 38))
+# --- storefront scene: ElevenLabs gpt-image-2.5-sunburst flat illustration on black
+V = [pic(s5, "slide05_storefront_scene", "assets/slide05_storefront_scene.png", 1010, 512, 350, 224)]
 add_builds(s5, [[t5, f5_head] + f5_items, [bar5, g_lab, g_head], [e1, e2, e2c] + V])
 notes(s5, """SPEAKER CUE
 We built from the shared research foundation, then went closer to the market. In addition to the survey, focus group, and audience analysis, we extended the work through interviews, direct observation, and category research.
@@ -264,7 +242,7 @@ We built from the shared research foundation, then went closer to the market. In
 BUILD (3 clicks): methodology + research across teams -> Gilded Apple research headline -> desk/category research, interviews and the storefront visual.
 FRAMING: additive. Do not say the team "took matters into its own hands."
 FACTS (current deck slide 5): online survey 400 respondents; Zoom focus group 5 participants; quantitative and qualitative audience analysis; desk and category research; in-depth interviews with dessert enthusiasts, employees, and people outside the Williamsburg store. Nothing invented.
-VISUAL: slide05_scene_* = flat storefront scene (two people talking outside a Last Crumb shop) built from native editable shapes in brand colors; circle face mark from brand/site/images/mark-face.svg (white). Replaces the engraving in the reference. No external images.
+VISUAL: slide05_storefront_scene = flat illustration (two people talking outside a Last Crumb shop) generated with ElevenLabs gpt-image-2.5-sunburst in the brand palette on black; replaces the engraving in the reference. Window copy ("Cookies / Brownies / Good People") was written by the model, not by the team: crop or replace if unwanted. Full-frame original: assets/src-slide05-scene-elevenlabs-full.png.
 Layout reference: ChatGPT mock supplied by the team.""")
 
 # ================================================================ SLIDE 6
