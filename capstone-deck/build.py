@@ -153,21 +153,13 @@ st = glowbg.fill.gradient_stops
 st[0].color.rgb = rgb("050505"); st[0].position = 0.0
 st[1].color.rgb = rgb("1A1511"); st[1].position = 1.0
 hero = pic(s3, "slide03_cookie_hero", "assets/slide03_cookie_hero.png", 820, 0, 620, 810)
-# chapter signal (small, top-left)
-chapters = ["BUSINESS CONTEXT", "SITUATION ANALYSIS", "STRATEGY", "TACTICS", "BUDGET", "MEASUREMENT"]
-cw = 150
-for i, c in enumerate(chapters):
-    on = i == 0
-    rect(s3, f"chapter_bar_{i+1}", 80 + i * cw, 44, cw - 14, 3, fill=RED if on else "2A2A2A")
-    text(s3, f"chapter_label_{i+1}", 80 + i * cw, 54, cw - 14, 14, f"{i+1:02d} {c}", size=8.5,
-         color=CREAM if on else "5E5E5E", font=MONO, bold=on, spc=60)
-text(s3, "title", 80, 112, 1000, 80, "LAST CRUMB IN NEW YORK", size=62, bold=True, color=CREAM)
+text(s3, "title", 80, 100, 1000, 90, "LAST CRUMB IN NEW YORK", size=68, bold=True, color=CREAM)
 text(s3, "footer_slide_number", 80, 780, 100, 16, "03", size=10, color="8A8478", font=MONO, spc=200)
 
 beats = [
-    ("slide03_existing_state", "WHERE IT STARTED", [("Limited online drops.", {})], 258),
-    ("slide03_expansion", "WHERE IT IS NOW", [("Williamsburg is the first step.", {})], 424),
-    ("slide03_challenge", "THE OPPORTUNITY", [("Make the ", {}), ("$8", {"color": RED}), (" cookie worth the trip.", {})], 590),
+    ("slide03_existing_state", "WHERE IT STARTED", [("Limited online drops.", {})], 272),
+    ("slide03_expansion", "WHERE IT IS NOW", [("Williamsburg is the first step.", {})], 452),
+    ("slide03_challenge", "THE OPPORTUNITY", [("Make the ", {}), ("$8", {"color": RED}), (" cookie worth the trip.", {})], 632),
 ]
 timeline = line(s3, "slide03_timeline_rule", 90, 292, 90, 292, color=RED, w=3)  # placeholder, replaced below
 s3.shapes._spTree.remove(timeline._element)
@@ -176,7 +168,7 @@ for i, (nm, lab, copy_, y) in enumerate(beats):
     dot = rect(s3, f"{nm}_dot", 80, y + 4, 20, 20, fill=RED, shape=MSO_SHAPE.OVAL)
     parts = [dot]
     if i < 2:
-        parts.append(line(s3, f"{nm}_rule", 90, y + 24, 90, y + 24 + 142, color=RED, w=3))
+        parts.append(line(s3, f"{nm}_rule", 90, y + 24, 90, y + 24 + 160, color=RED, w=3))
     parts.append(text(s3, f"{nm}_label", 128, y, 700, 30, lab, size=20, bold=True, color=CREAM, spc=80))
     parts.append(text(s3, f"{nm}_copy", 128, y + 34, 840, 80, [copy_], size=46, bold=True, color=CREAM))
     steps.append(parts)
@@ -186,7 +178,7 @@ Before we get into the research, let's establish where Last Crumb is today and h
 Last Crumb began with an online, scarcity-driven model of limited drops. As the brand moves from Williamsburg toward broader Manhattan retail, the communications challenge changes: discovery now has to become repeatable store behavior. The opportunity is to make the $8 cookie worth the trip.
 
 BUILD (3 clicks): where it started -> where it is now -> the opportunity.
-CHAPTER TRACKER (top-left): introduction/business context, situation analysis, strategy, tactics, budget, measurement. Chapter 1 active.
+CHAPTER SIGNAL: say it aloud (introduction/business context first, then situation analysis, strategy, tactics, budget, measurement); no on-slide tracker.
 IMAGE: slide03_cookie_hero = the Last Crumb Original (OG) chocolate-chunk cookie cutout, public/cookies/og.webp (1536 px, transparent), rotated, color-punched, with soft shadow/warm glow baked in, positioned to bleed off the right edge. Replaceable.
 Layout reference: ChatGPT mock supplied by the team; the photo is the real product, not the generated one.""")
 
