@@ -199,7 +199,7 @@ def outcome4(tag, x, city, big, cap1, cap2):
         text(s4, f"slide04_{tag}_caption", x, 622, 600, 100, [[(cap1, {"bold": True})], [(cap2, {"size": 30, "bold": False})]], size=32, color=CREAM, line_spacing=1.05),
     ]
 w_parts = outcome4("williamsburg", 80, "WILLIAMSBURG", "+15%", "Foot traffic", "vs. 2026")
-w_parts.append(pic(s4, "slide04_williamsburg_water_tower", "assets/slide04_williamsburg_water_tower.png", 470, 404, 190, 306))
+w_parts.append(pic(s4, "slide04_williamsburg_storefront", "assets/slide04_williamsburg_storefront.png", 436, 404, 310, 253))
 m_parts = outcome4("manhattan", 760, "MANHATTAN", "40 \u2192 120", "Average daily shoppers per store", "Q1 to Q4 2027")
 m_parts.append(pic(s4, "slide04_manhattan_skyline", "assets/slide04_manhattan_skyline.png", 1010, 330, 350, 156))
 add_builds(s4, [[t4], [sub4], [rule4, lab4] + w_parts, m_parts])
@@ -209,7 +209,7 @@ The brief is not asking us to generate attention for its own sake. It is asking 
 BUILD (4 clicks): headline -> the communications job (subtitle) -> 2027 targets + Williamsburg -> Manhattan.
 NUMBERS (current deck slide 4 / approved brief): Williamsburg +15% foot traffic vs. 2026; Manhattan 40 -> 120 average daily shoppers per store, Q1 to Q4 2027. Targets are business outcomes, separate from the communications job in the subtitle.
 WORDING NOTE: the ChatGPT layout reference captioned Williamsburg "Daily shoppers vs. 2026"; the source deck says foot traffic, so the caption reads "Foot traffic vs. 2026".
-IMAGES: slide04_williamsburg_water_tower = map/assets/icon-water-tower.png (project engraving, Williamsburg rooftop water tower); slide04_manhattan_skyline = crop of map/assets/skyline-1.png (project engraving, Empire State / downtown), black fade-masked. Both are replaceable.""")
+IMAGES: slide04_williamsburg_storefront = brand/photos/last-crumb-storefront.png (Last Crumb storefront from the project brand kit), cropped, edges feathered to black; slide04_manhattan_skyline = crop of map/assets/skyline-1.png (project engraving, Empire State / downtown), black fade-masked. Both are replaceable.""")
 
 # ================================================================ SLIDE 5
 s5 = prs.slides.add_slide(BLANK)
