@@ -215,42 +215,57 @@ IMAGES: slide04_williamsburg_storefront = brand/photos/last-crumb-storefront.png
 
 # ================================================================ SLIDE 5
 s5 = prs.slides.add_slide(BLANK)
-base(s5, "METHODOLOGY  ·  SHARED FOUNDATION, THEN EXTENSION", 5)
-title(s5, [[("We built from shared evidence,\vthen went ", {}), ("closer to the market", {"color": RED})]],
-      "The research moved from broad audience patterns to direct product and retail observation.")
-L1Y = 290; L2Y = 520
-l1_panel = rect(s5, "slide05_foundation_panel", 80, L1Y, 1280, 170, fill=PANEL, line=LINEG, lw=0.75)
-l1_bar = rect(s5, "slide05_foundation_bar", 80, L1Y, 1280, 5, fill=LINEG)
-l1_lab = text(s5, "slide05_foundation_label", 112, L1Y + 24, 700, 20, "SHARED RESEARCH FOUNDATION", size=15, color=DIM, font=MONO, bold=True, spc=300)
-f_items = [("400", "online survey respondents"), ("5", "Zoom focus group participants, September 17"), ("Quant + Qual", "audience analysis")]
-l1_items = []
-for i, (big, cap) in enumerate(f_items):
-    x = 112 + i * 410
-    l1_items.append(text(s5, f"slide05_foundation_item_{i+1}", x, L1Y + 58, 380, 100,
-                         [[(big, {"size": 46, "bold": True, "color": CREAM})], [(cap, {"size": 18, "color": DIM})]], line_spacing=1.0))
-conn = line(s5, "slide05_connector_line", 130, L1Y + 170, 130, L2Y, color=GOLD, w=3, arrow=True)
-conn_t = text(s5, "slide05_connector_label", 150, L1Y + 182, 400, 20, "WENT CLOSER", size=13, color=GOLD, font=MONO, bold=True, spc=300)
-l2_panel = rect(s5, "slide05_extension_panel", 80, L2Y, 1280, 220, fill=PANEL, line=GOLD, lw=1.25)
-l2_bar = rect(s5, "slide05_extension_bar", 80, L2Y, 6, 220, fill=RED)
-l2_top = rect(s5, "slide05_extension_topbar", 86, L2Y, 1274, 5, fill=GOLD)
-l2_lab = text(s5, "slide05_extension_label", 112, L2Y + 24, 700, 20, "GILDED APPLE EXTENSION", size=15, color=GOLD, font=MONO, bold=True, spc=300)
-e_items = [("Desk and category research", "Reading the category"),
-           ("In-depth interviews", "Dessert enthusiasts, employees, and people outside Last Crumb's Williamsburg store"),
-           ("Competitor store ethnography", "Direct observation in New York stores")]
-l2_items = []
-for i, (hd, cap) in enumerate(e_items):
-    x = 112 + i * 410
-    l2_items.append(text(s5, f"slide05_extension_item_{i+1}", x, L2Y + 66, 380, 140,
-                         [[(hd, {"size": 30, "bold": True, "color": CREAM})], [(cap, {"size": 18, "color": DIM})]], line_spacing=1.0))
-add_builds(s5, [[l1_panel, l1_bar, l1_lab] + l1_items, [l2_panel, l2_bar, l2_top, l2_lab] + l2_items, [conn, conn_t]])
+bg = s5.background.fill; bg.solid(); bg.fore_color.rgb = rgb(BLACK)
+text(s5, "footer_slide_number", 80, 780, 100, 16, "05", size=10, color="8A8478", font=MONO, spc=200)
+t5 = text(s5, "slide05_title", 80, 48, 900, 90, "METHODOLOGY", size=72, bold=True, color=CREAM)
+LX = 80
+f5_head = text(s5, "slide05_foundation_head", LX, 190, 360, 100, "RESEARCH\vACROSS TEAMS", size=36, bold=True, color=CREAM, line_spacing=1.0)
+f5_items = [
+    text(s5, "slide05_foundation_survey", LX, 330, 360, 80, "400 online survey\vrespondents", size=30, color=CREAM, line_spacing=1.1),
+    text(s5, "slide05_foundation_focus", LX, 440, 360, 80, "5 Zoom focus group\vparticipants", size=30, color=CREAM, line_spacing=1.1),
+    text(s5, "slide05_foundation_audience", LX, 550, 360, 120, "Quantitative and\vqualitative audience\vanalysis", size=30, color=CREAM, line_spacing=1.1),
+]
+bar5 = rect(s5, "slide05_divider_red", 470, 185, 5, 520, fill=RED)
+RX = 520
+g_lab = text(s5, "slide05_extension_label", RX, 188, 800, 40, "GILDED APPLE RESEARCH", size=34, bold=True, color=RED, spc=20)
+g_head = text(s5, "slide05_extension_headline", RX, 240, 860, 200, "We took the research\vinto the field.", size=78, bold=True, color=CREAM, line_spacing=0.98)
+e1 = text(s5, "slide05_extension_desk", RX, 470, 560, 50, "Desk and category research", size=40, bold=True, color=CREAM)
+e2 = text(s5, "slide05_extension_interviews", RX, 548, 560, 50, "In-depth interviews", size=40, bold=True, color=CREAM)
+e2c = text(s5, "slide05_extension_interviews_caption", RX, 600, 520, 70,
+           "Dessert enthusiasts, employees, and\vpeople outside Last Crumb\u2019s Williamsburg store.", size=22, color=DIM, line_spacing=1.1)
+# --- modern flat storefront scene (native shapes, brand palette)
+V = []
+GY = 722
+V.append(line(s5, "slide05_scene_ground", 1040, GY, 1360, GY, color=CREAM, w=1.5))
+V.append(rect(s5, "slide05_scene_building", 1160, 520, 200, GY - 520, fill=PANEL, line=CREAM, lw=1.5))
+awn = rect(s5, "slide05_scene_awning", 1150, 520, 220, 44, fill=RED)
+V.append(awn)
+V.append(text(s5, "slide05_scene_sign", 1160, 530, 200, 24, "LAST CRUMB", size=15, bold=True, color=CREAM, font=MONO, align=PP_ALIGN.CENTER, spc=200))
+V.append(rect(s5, "slide05_scene_window", 1176, 596, 100, 96, fill=BLACK, line=CREAM, lw=1.25))
+V.append(pic(s5, "slide05_scene_window_mark", "assets/slide05_face_mark.png", 1204, 618, 44, 44))
+V.append(rect(s5, "slide05_scene_door", 1296, 596, 48, GY - 596, fill=BLACK, line=CREAM, lw=1.25))
+def person(tag, x, bag=False):
+    p = []
+    p.append(rect(s5, f"slide05_scene_{tag}_head", x + 6, 598, 26, 26, fill=CREAM, shape=MSO_SHAPE.OVAL))
+    p.append(rect(s5, f"slide05_scene_{tag}_body", x, 630, 38, 68, fill=CREAM, shape=MSO_SHAPE.ROUNDED_RECTANGLE))
+    p.append(rect(s5, f"slide05_scene_{tag}_leg1", x + 6, 696, 10, GY - 696, fill=CREAM))
+    p.append(rect(s5, f"slide05_scene_{tag}_leg2", x + 22, 696, 10, GY - 696, fill=CREAM))
+    if bag:
+        p.append(rect(s5, f"slide05_scene_{tag}_bag", x + 32, 668, 20, 26, fill=RED))
+    return p
+V += person("a", 1064) + person("b", 1118, bag=True)
+bub = rect(s5, "slide05_scene_bubble", 1074, 520, 84, 56, fill=BLACK, line=CREAM, lw=1.5, shape=MSO_SHAPE.ROUNDED_RECTANGULAR_CALLOUT)
+V.append(bub)
+V.append(pic(s5, "slide05_scene_bubble_mark", "assets/slide05_face_mark.png", 1096, 528, 38, 38))
+add_builds(s5, [[t5, f5_head] + f5_items, [bar5, g_lab, g_head], [e1, e2, e2c] + V])
 notes(s5, """SPEAKER CUE
 We built from the shared research foundation, then went closer to the market. In addition to the survey, focus group, and audience analysis, we extended the work through interviews, direct observation, and category research.
 
-BUILD (3 clicks): shared foundation -> Gilded Apple extension -> connector "went closer".
+BUILD (3 clicks): methodology + research across teams -> Gilded Apple research headline -> desk/category research, interviews and the storefront visual.
 FRAMING: additive. Do not say the team "took matters into its own hands."
-FACTS (current deck slide 5): online survey 400 respondents; Zoom focus group 5 target-audience participants, September 17; quantitative and qualitative audience analysis; desk and category research; in-depth interviews with dessert enthusiasts, employees, and people outside the Williamsburg store. Competitor store ethnography is the third extension item because slide 6 of the current deck presents it as part of the same research.
-The short captions under extension items 1 and 3 ("Reading the category", "Direct observation in New York stores") are connective wording, not new facts; edit or delete freely.
-No images used.""")
+FACTS (current deck slide 5): online survey 400 respondents; Zoom focus group 5 participants; quantitative and qualitative audience analysis; desk and category research; in-depth interviews with dessert enthusiasts, employees, and people outside the Williamsburg store. Nothing invented.
+VISUAL: slide05_scene_* = flat storefront scene (two people talking outside a Last Crumb shop) built from native editable shapes in brand colors; circle face mark from brand/site/images/mark-face.svg (white). Replaces the engraving in the reference. No external images.
+Layout reference: ChatGPT mock supplied by the team.""")
 
 # ================================================================ SLIDE 6
 s6 = prs.slides.add_slide(BLANK)
