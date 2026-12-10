@@ -201,7 +201,30 @@ def outcome4(tag, x, city, big, cap1, cap2):
 w_parts = outcome4("williamsburg", 80, "WILLIAMSBURG", "+15%", "Foot traffic", "vs. 2026")
 w_parts.append(pic(s4, "slide04_williamsburg_storefront", "assets/slide04_williamsburg_storefront.png", 436, 404, 310, 253))
 m_parts = outcome4("manhattan", 760, "MANHATTAN", "40 \u2192 120", "Average daily shoppers per store", "Q1 to Q4 2027")
-m_parts.append(pic(s4, "slide04_manhattan_skyline", "assets/slide04_manhattan_skyline.png", 1010, 330, 350, 156))
+def shopper(grp, x, base_y, h, col, bag=True, flip=1, tag=""):
+    """Editable pedestrian silhouette built from native shapes; (x, base_y) = feet centre."""
+    def add(shape, dx, dy, w, hh, fill):
+        sp = grp.shapes.add_shape(shape, Pt(x + dx), Pt(base_y - dy), Pt(w), Pt(hh))
+        sp.fill.solid(); sp.fill.fore_color.rgb = rgb(fill); sp.line.fill.background(); sp.shadow.inherit = False
+        st_ = sp._element.find(qn('p:style'))
+        if st_ is not None: sp._element.remove(st_)
+        return sp
+    u = h / 100.0
+    add(MSO_SHAPE.ROUNDED_RECTANGLE, -7*u, 48*u, 6.4*u, 48*u, col)    # back leg
+    add(MSO_SHAPE.ROUNDED_RECTANGLE, 0.6*u, 48*u, 6.4*u, 48*u, col)     # front leg
+    add(MSO_SHAPE.ROUNDED_RECTANGLE, -10*u, 84*u, 20*u, 40*u, col)      # torso
+    add(MSO_SHAPE.OVAL, -7*u, 106*u, 14*u, 14*u, col)                  # head
+    if bag:
+        bx = (11 if flip > 0 else -21)*u
+        add(MSO_SHAPE.RECTANGLE, bx, 58*u, 11*u, 16*u, RED)             # shopping bag
+
+crowd = s4.shapes.add_group_shape(); crowd.name = "slide04_manhattan_shoppers"
+xs = [1040, 1078, 1116, 1154, 1192, 1230, 1268, 1306]
+hs = [100, 108, 96, 110, 102, 106, 98, 108]
+for i, (cx_, hh) in enumerate(zip(xs, hs)):
+    shopper(crowd, cx_, 476, hh, CREAM, bag=True, flip=1)
+ground = line(s4, "slide04_manhattan_sidewalk", 1010, 478, 1350, 478, color=GOLD, w=1.5)
+m_parts += [crowd, ground]
 add_builds(s4, [[t4], [sub4], [rule4, lab4] + w_parts, m_parts])
 notes(s4, """SPEAKER CUE
 The brief is not asking us to generate attention for its own sake. It is asking communications to build awareness, make the premium value clear, and differentiate Last Crumb in New York, so that behavior changes in the stores.
@@ -209,7 +232,7 @@ The brief is not asking us to generate attention for its own sake. It is asking 
 BUILD (4 clicks): headline -> the communications job (subtitle) -> 2027 targets + Williamsburg -> Manhattan.
 NUMBERS (current deck slide 4 / approved brief): Williamsburg +15% foot traffic vs. 2026; Manhattan 40 -> 120 average daily shoppers per store, Q1 to Q4 2027. Targets are business outcomes, separate from the communications job in the subtitle.
 WORDING NOTE: the ChatGPT layout reference captioned Williamsburg "Daily shoppers vs. 2026"; the source deck says foot traffic, so the caption reads "Foot traffic vs. 2026".
-IMAGES: slide04_williamsburg_storefront = brand/photos/last-crumb-storefront.png (Last Crumb storefront from the project brand kit), cropped, edges feathered to black; slide04_manhattan_skyline = crop of map/assets/skyline-1.png (project engraving, Empire State / downtown), black fade-masked. Both are replaceable.""")
+IMAGES: slide04_williamsburg_storefront = brand/photos/last-crumb-storefront.png (Last Crumb storefront from the project brand kit), cropped, edges feathered to black; slide04_manhattan_shoppers = editable pedestrian silhouettes (native shapes, 8 shoppers with red Last Crumb bags) to show the footfall growth from 40 to 120.""")
 
 # ================================================================ SLIDE 5
 s5 = prs.slides.add_slide(BLANK)
