@@ -8,7 +8,7 @@ None. No images were downloaded from the web, so there are no external URLs or l
 ## Images used (all already in the deck / project brand kit)
 | Slide | Object | Source |
 |---|---|---|
-| 3 | `slide03_cookie_hero` | `public/cookies/og.webp` (Last Crumb OG cookie, 1536 px transparent cutout), recolored/shadowed, bleeds off right edge |
+| 3 | `slide03_storefront_hero` | Right half of the team-supplied reference mock (illustrative render of a Last Crumb counter with the X-eyed mascot; not a photo of a real store), upscaled 2x. Original `assets/src-slide03-reference-mock.png`. No web images. |
 | 6 | `slide06_tasting_image`, `slide06_store_levain`, `slide06_store_insomnia`, `slide06_store_crumbl` | All four photos supplied by the team (tasting event photo; competitor store photos of Levain Bakery, Insomnia Cookies, Crumbl). Originals `assets/src-slide06-*`, crops `assets/slide06_*.jpg`. Nothing sourced externally; no AI images. |
 | 4 | `slide04_williamsburg_storefront`, `slide04_manhattan_bag_icon` (assets/slide04_manhattan_bag_outline.png) | Storefront: `brand/photos/last-crumb-storefront.png`, cropped (a rendered mock-up, not a photo). Bag icon: white outline shopping bag drawn in PIL with the real circle face mark `brand/site/images/mark-face.svg` rasterized in the middle (illustrative). No web images used. |
 | 5 | `slide05_storefront_scene` | Base: ElevenLabs gpt-image-2.5-sunburst flat illustration (no text, black storefront); real wordmark `brand/site/images/nav-logo.png` and circle mark `brand/site/images/mark-face.svg` composited on top. No web images. |

@@ -145,42 +145,23 @@ def group_names(slide, names):
 
 # ================================================================ SLIDE 3
 s3 = prs.slides.add_slide(BLANK)
-bg = s3.background.fill; bg.solid(); bg.fore_color.rgb = rgb("0A0A0A")
-# warm-to-black backdrop, then the hero cookie (bleeds off right edge)
-glowbg = rect(s3, "slide03_backdrop", 0, 0, 1440, 810, fill="0A0A0A")
-glowbg.fill.gradient(); glowbg.fill.gradient_angle = 0
-st = glowbg.fill.gradient_stops
-st[0].color.rgb = rgb("050505"); st[0].position = 0.0
-st[1].color.rgb = rgb("1A1511"); st[1].position = 1.0
-hero = pic(s3, "slide03_cookie_hero", "assets/slide03_cookie_hero.png", 820, 0, 620, 810)
-text(s3, "title", 80, 100, 1000, 90, "LAST CRUMB IN NEW YORK", size=68, bold=True, color=CREAM)
-text(s3, "footer_slide_number", 80, 780, 100, 16, "03", size=10, color="8A8478", font=MONO, spc=200)
-
-beats = [
-    ("slide03_existing_state", "WHERE IT STARTED", [("Limited online drops.", {})], 272),
-    ("slide03_expansion", "WHERE IT IS NOW", [("Williamsburg is the first step.", {})], 452),
-    ("slide03_challenge", "THE OPPORTUNITY", [("Make the ", {}), ("$8", {"color": RED}), (" cookie worth the trip.", {})], 632),
-]
-timeline = line(s3, "slide03_timeline_rule", 90, 292, 90, 292, color=RED, w=3)  # placeholder, replaced below
-s3.shapes._spTree.remove(timeline._element)
-steps = []
-for i, (nm, lab, copy_, y) in enumerate(beats):
-    dot = rect(s3, f"{nm}_dot", 80, y + 4, 20, 20, fill=RED, shape=MSO_SHAPE.OVAL)
-    parts = [dot]
-    if i < 2:
-        parts.append(line(s3, f"{nm}_rule", 90, y + 24, 90, y + 24 + 160, color=RED, w=3))
-    parts.append(text(s3, f"{nm}_label", 128, y, 700, 30, lab, size=20, bold=True, color=CREAM, spc=80))
-    parts.append(text(s3, f"{nm}_copy", 128, y + 34, 840, 80, [copy_], size=46, bold=True, color=CREAM))
-    steps.append(parts)
-add_builds(s3, steps)
+bg = s3.background.fill; bg.solid(); bg.fore_color.rgb = rgb(BLACK)
+hero = pic(s3, "slide03_storefront_hero", "assets/slide03_storefront_hero.jpg", 747, 0, 693, 810)
+text(s3, "footer_slide_number", 45, 782, 100, 16, "03", size=10, color="8A8478", font=MONO, spc=200)
+lab3 = text(s3, "slide03_label", 45, 232, 680, 36, "LAST CRUMB IN NEW YORK", size=26, bold=True, color=CREAM, spc=60)
+t3 = text(s3, "slide03_title", 45, 290, 695, 180, "FROM ONLINE DROPS\vTO PHYSICAL RETAIL", size=66, bold=True, color=CREAM, line_spacing=0.98)
+sub3 = text(s3, "slide03_subtitle", 45, 468, 680, 50, "Starting in Williamsburg", size=36, color=CREAM)
+rule3 = rect(s3, "slide03_red_rule", 45, 540, 134, 5, fill=RED)
+close3 = text(s3, "slide03_closing", 45, 570, 690, 60,
+              [[("Make the ", {}), ("$8", {"color": RED}), (" cookie worth the trip.", {})]], size=40, bold=True, color=CREAM)
+add_builds(s3, [[lab3, t3], [sub3], [rule3, close3]])
 notes(s3, """SPEAKER CUE
 Before we get into the research, let's establish where Last Crumb is today and how the business is changing.
 Last Crumb began with an online, scarcity-driven model of limited drops. As the brand moves from Williamsburg toward broader Manhattan retail, the communications challenge changes: discovery now has to become repeatable store behavior. The opportunity is to make the $8 cookie worth the trip.
 
-BUILD (3 clicks): where it started -> where it is now -> the opportunity.
-CHAPTER SIGNAL: say it aloud (introduction/business context first, then situation analysis, strategy, tactics, budget, measurement); no on-slide tracker.
-IMAGE: slide03_cookie_hero = the Last Crumb Original (OG) chocolate-chunk cookie cutout, public/cookies/og.webp (1536 px, transparent), rotated, color-punched, with soft shadow/warm glow baked in, positioned to bleed off the right edge. Replaceable.
-Layout reference: ChatGPT mock supplied by the team; the photo is the real product, not the generated one.""")
+BUILD (3 clicks): label + title (the existing online-drop state to physical retail) -> "Starting in Williamsburg" -> red rule + the opportunity line.
+IMAGE: slide03_storefront_hero = right half of the team's reference mock (a person at a Last Crumb counter served by the X-eyed mascot); it is an illustrative render, not a photo of a real store. Original mock: assets/src-slide03-reference-mock.png. Replace with a real store photo when available.
+Layout reference: team-supplied mock.""")
 
 # ================================================================ SLIDE 4
 s4 = prs.slides.add_slide(BLANK)
