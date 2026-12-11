@@ -30,3 +30,6 @@ Not touched: slides 1–2 and 7+ were not opened or modified. This file contains
 - 5: shared foundation → Gilded Apple extension → "went closer" connector
 - 6: tasting → store ethnography → closing statement
 Rebuild with `python3 build.py`.
+
+## Slide 7 — Section divider ("WHY IT WORKS. / WHAT IT DRIVES.")
+No photography. Folder/journal with red string + brass grommet = native PowerPoint shapes. Headings in Anton (free Google font, heavy condensed caps; not a brand font — install on the presenting machine). Reference: team divider mock.

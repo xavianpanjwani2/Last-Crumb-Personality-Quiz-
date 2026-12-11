@@ -262,5 +262,31 @@ FACTS (current deck slide 6): 50+ attendees across two sessions (Fabrik DUMBO, N
 IMAGES (all supplied by the team, none sourced externally): slide06_tasting_image = the Last Crumb guided tasting event photo; slide06_store_levain, slide06_store_insomnia, slide06_store_crumbl = competitor store photos (Levain Bakery, Insomnia Cookies, Crumbl). Originals in assets/src-slide06-*; crops in assets/slide06_*.jpg.
 Layout reference: team screenshot of the intended slide. The closing line follows the screenshot wording.""")
 
+# ================================================================ SLIDE 7 (section divider)
+HEAD = "Anton"
+s7 = prs.slides.add_slide(BLANK)
+bg = s7.background.fill; bg.solid(); bg.fore_color.rgb = rgb("070707")
+# bottom-right folder / journal peeking in (native shapes)
+fold = rect(s7, "slide07_folder_cover", 1040, 560, 560, 420, fill="1A1A1A", line="2A2A2A", lw=1.5, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+fold.rotation = -9; fold.adjustments[0] = 0.04
+fold_in = rect(s7, "slide07_folder_panel", 1075, 595, 490, 350, fill="121212", line="262626", lw=1.0, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+fold_in.rotation = -9; fold_in.adjustments[0] = 0.03
+string1 = line(s7, "slide07_string_a", 1215, 640, 1285, 722, color=RED, w=3.5)
+string2 = line(s7, "slide07_string_b", 1285, 722, 1362, 700, color=RED, w=3.5)
+grom = rect(s7, "slide07_grommet", 1196, 622, 36, 36, fill=GOLD, line="6E5524", lw=2.0, shape=MSO_SHAPE.OVAL)
+grom_h = rect(s7, "slide07_grommet_hole", 1206, 632, 16, 16, fill="070707", shape=MSO_SHAPE.OVAL)
+# top-left tag: MAXXED OUT / INDULGENCE with the red XX overlapping
+tag1 = text(s7, "slide07_tag_line1", 80, 62, 420, 44, [[("MA", {}), ("XX", {"color": RED}), ("ED OUT", {})]], size=38, font=HEAD, color=CREAM, spc=20)
+tag2 = text(s7, "slide07_tag_line2", 80, 104, 420, 44, "INDULGENCE", size=38, font=HEAD, color=CREAM, spc=20)
+ttl1 = text(s7, "slide07_title_line1", 146, 236, 1200, 190, "WHY IT WORKS.", size=170, font=HEAD, color=CREAM, line_spacing=0.95)
+ttl2 = text(s7, "slide07_title_line2", 146, 416, 1200, 190, [[("WHAT IT ", {}), ("DRIVES.", {"color": RED})]], size=170, font=HEAD, color=CREAM, line_spacing=0.95)
+add_builds(s7, [[tag1, tag2], [ttl1], [ttl2, fold, fold_in, string1, string2, grom, grom_h]])
+notes(s7, """SPEAKER CUE
+Section divider. Hand off from the research slides into the results: why the work performs and what it drives.
+
+BUILD (3 clicks): MAXXED OUT / INDULGENCE tag -> "WHY IT WORKS." -> "WHAT IT DRIVES." with the folder.
+IMAGES: no photography. Folder with red string and brass grommet is drawn from native PowerPoint shapes (editable); layout reference = team divider mock.
+FONT: headings use Anton (free Google font, heavy condensed caps like the reference) - install it on the presenting machine or PowerPoint will substitute. Not a brand font file; brand wordmark is not available as a typeface.""")
+
 prs.save("out/LastCrumb_Capstone_Slides_3-6.pptx")
 print("saved")
