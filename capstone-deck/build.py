@@ -147,32 +147,31 @@ def group_names(slide, names):
 s3 = prs.slides.add_slide(BLANK)
 bg = s3.background.fill; bg.solid(); bg.fore_color.rgb = rgb(BLACK)
 hero = pic(s3, "slide03_storefront_hero", "assets/slide03_storefront_hero.jpg", 762, 0, 678, 810)
-text(s3, "footer_slide_number", 46, 752, 100, 20, "03", size=14, color="8A8478", font=MONO, spc=200)
-t3 = text(s3, "slide03_title", 88, 80, 660, 70, "Last Crumb in New York", size=48, bold=True, color=CREAM)
-# beat 1: where it started (phone + cookie icon, native shapes)
-ph = rect(s3, "slide03_existing_state_phone", 88, 195, 62, 108, fill=BLACK, line=CREAM, lw=2.25, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-ph.adjustments[0] = 0.16
-ph_notch = rect(s3, "slide03_existing_state_phone_notch", 108, 204, 22, 3, fill=CREAM)
-ph_cookie = pic(s3, "slide03_existing_state_cookie", "assets/slide03_phone_cookie.png", 99, 227, 40, 40)
-ph_dot = rect(s3, "slide03_existing_state_phone_home", 116, 288, 6, 6, fill=CREAM, shape=MSO_SHAPE.OVAL)
-b1_lab = text(s3, "slide03_existing_state_label", 196, 204, 520, 30, "WHERE IT STARTED", size=24, bold=True, color=CREAM, spc=80)
-b1_txt = text(s3, "slide03_existing_state_copy", 196, 236, 540, 60, "Limited online drops.", size=44, bold=True, color=CREAM)
-# beat 2: the shift
-b2_lab = text(s3, "slide03_shift_label", 88, 350, 520, 30, "THE SHIFT", size=24, bold=True, color=CREAM, spc=80)
-b2_txt = text(s3, "slide03_shift_copy", 88, 388, 660, 120, "Physical retail,\vstarting in Williamsburg.", size=48, bold=True, color=CREAM, line_spacing=0.98)
-b2_arrow = line(s3, "slide03_shift_arrow", 606, 528, 734, 528, color=RED, w=6, arrow=True)
-# beat 3: the opportunity
-b3_lab = text(s3, "slide03_opportunity_label", 88, 586, 520, 30, "THE OPPORTUNITY", size=24, bold=True, color=CREAM, spc=80)
-b3_txt = text(s3, "slide03_opportunity_copy", 88, 618, 665, 60,
-              [[("Make the ", {}), ("$8", {"color": RED}), (" cookie worth the trip.", {})]], size=38, bold=True, color=CREAM)
-add_builds(s3, [[t3], [ph, ph_notch, ph_cookie, ph_dot, b1_lab, b1_txt], [b2_lab, b2_txt, b2_arrow], [b3_lab, b3_txt]])
+text(s3, "footer_slide_number", 46, 770, 100, 20, "03", size=14, color="8A8478", font=MONO, spc=200)
+LX = 88
+def lab3(name, y, t): return text(s3, name, LX, y, 600, 28, t, size=20, color=CREAM, spc=300)
+def conn3(name, y0, y1):
+    return [line(s3, name + "_line", LX + 4, y0, LX + 4, y1, color=RED, w=2.5),
+            rect(s3, name + "_dot", LX - 2, y1 - 6, 12, 12, fill=RED, shape=MSO_SHAPE.OVAL)]
+t3 = text(s3, "slide03_title", LX, 58, 665, 80, "Last Crumb in New York", size=54, color=CREAM, spc=10)
+b1l = lab3("slide03_existing_state_label", 180, "WHERE IT STARTED")
+b1c = text(s3, "slide03_existing_state_copy", LX, 214, 665, 56, "Limited online drops.", size=40, color=CREAM, spc=10)
+c1 = conn3("slide03_connector_1", 284, 322)
+b2l = lab3("slide03_shift_label", 346, "THE SHIFT")
+b2c = text(s3, "slide03_shift_copy", LX, 382, 665, 130, "From online drops to\vphysical retail.", size=56, color=CREAM, line_spacing=1.0, spc=10)
+b2s = text(s3, "slide03_shift_sub", LX, 524, 665, 44, "Starting in Williamsburg.", size=32, color=CREAM, spc=10)
+c2 = conn3("slide03_connector_2", 580, 618)
+b3l = lab3("slide03_opportunity_label", 642, "THE OPPORTUNITY")
+b3c = text(s3, "slide03_opportunity_copy", LX, 678, 668, 56,
+           [[("Make the ", {}), ("$8", {"color": RED}), (" cookie worth the trip.", {})]], size=38, color=CREAM, spc=10)
+add_builds(s3, [[t3], [b1l, b1c], c1 + [b2l, b2c, b2s], c2 + [b3l, b3c]])
 notes(s3, """SPEAKER CUE
 Before we get into the research, let's establish where Last Crumb is today and how the business is changing.
-Last Crumb began with an online, scarcity-driven model of limited drops. The shift is physical retail, starting in Williamsburg. As the brand moves toward broader Manhattan retail, discovery has to become repeatable store behavior. The opportunity is to make the $8 cookie worth the trip.
+Last Crumb began with an online, scarcity-driven model of limited drops. The shift is from online drops to physical retail, starting in Williamsburg. As the brand moves toward broader Manhattan retail, discovery has to become repeatable store behavior. The opportunity is to make the $8 cookie worth the trip.
 
-BUILD (4 clicks): title -> where it started (limited online drops, shown first as the existing state) -> the shift (physical retail, starting in Williamsburg) -> the opportunity.
-IMAGE: slide03_storefront_hero = right side of the team's reference mock (a person at a Last Crumb counter served by the X-eyed mascot); an illustrative render, not a photo of a real store. Original mock: assets/src-slide03-reference-mock-2.png. Phone icon = native shapes with the real OG cookie (public/cookies/og.webp). Replace the hero with a real store photo when available.
-Layout reference: team-supplied mock; typography follows the Last Crumb brand kit (Neue Montreal), not the mock's font.""")
+BUILD (4 clicks): title -> where it started (existing state shown first) -> the shift -> the opportunity, with red connector lines between beats.
+TYPE: Neue Montreal (brand kit) at its true Medium weight, wide-tracked caps for labels; layout follows the team's text mock.
+IMAGE: slide03_storefront_hero = AI-generated photoreal scene (ElevenLabs gpt-image-2.5-sunburst) of a customer at a black-tile counter served by the X-eyed mascot, cropped to portrait. It is illustrative, not a real store. The model invented the small menu and door-glass copy; the menu prices were painted out so they do not contradict the $8 cookie. The mascot head is the REAL helmet, cut out of the team photo and composited over the AI head (the AI mascot was not accurate). Full frame original: assets/src-slide03-scene-elevenlabs-full.png; with real helmet: assets/src-slide03-scene-with-real-helmet.png. Replace with a real store photo when available.""")
 
 # ================================================================ SLIDE 4
 s4 = prs.slides.add_slide(BLANK)
