@@ -111,7 +111,7 @@ export async function drawShareCard(result: Result, cookie: Cookie): Promise<HTM
   ctx.fillStyle = '#3a2f22';
   ctx.font = '500 21px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(`EXHIBIT A  ·  ${cookie.flavor.toUpperCase()}`, 0, tile / 2 + 50);
+  ctx.fillText(`EXxquisite  ·  ${cookie.flavor.toUpperCase()}`, 0, tile / 2 + 50);
   ctx.font = 'italic 400 26px "Source Serif 4", Georgia, serif';
   ctx.fillText(cookie.name, 0, tile / 2 + 77);
   // red stamp over the polaroid's upper-right corner
@@ -146,7 +146,21 @@ export async function drawShareCard(result: Result, cookie: Cookie): Promise<HTM
   ctx.fillStyle = '#c9a45c';
   ctx.font = '500 24px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(`WHICH CRUMB ARE YOU?  ·  ${COPY.tagline.toUpperCase()}`, W / 2, H - 84);
+  ctx.fillText(COPY.tagline.toUpperCase(), W / 2, H - 70);
+  // "THE [approved Xx mark] FACTOR" lockup. The Xx is the approved artwork, never typed.
+  try {
+    const mark = await loadImg('/case/mark-xx.svg');
+    const mh = 40, mw = (55 / 36) * mh, gap = 14;
+    ctx.font = '900 34px "Inter Tight", Arial Black, sans-serif';
+    ctx.fillStyle = '#f5f1ea';
+    const w1 = ctx.measureText('THE').width, w2 = ctx.measureText('FACTOR').width;
+    const x0 = (W - (w1 + gap + mw + gap + w2)) / 2, by = H - 128;
+    ctx.textAlign = 'left';
+    ctx.fillText('THE', x0, by);
+    ctx.drawImage(mark, x0 + w1 + gap, by - mh + 6, mw, mh);
+    ctx.fillText('FACTOR', x0 + w1 + gap + mw + gap, by);
+    ctx.textAlign = 'center';
+  } catch { /* ignore */ }
   void end2;
   return cv;
 }

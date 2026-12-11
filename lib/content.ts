@@ -4,52 +4,34 @@
 export type P = 'firstBite' | 'connoisseur' | 'showstopper' | 'host';
 export const ORDER: P[] = ['firstBite', 'connoisseur', 'showstopper', 'host'];
 
-export type Answer = { label: string; p: P };
-export type Question = { id: string; text: string; answers: Answer[] };
+export type Answer = { label: string; p: P; img?: string; cookie?: string };
+export type Question = { id: string; text: string; answers: Answer[]; visual?: boolean };
 
+// Four scored clues. Answer meaning, not position, carries the score.
+// Q4 is both a personality vote and the featured-cookie preference.
 export const QUESTIONS: Question[] = [
   {
     id: 'q1',
     text: 'It’s been a long day. What are you craving?',
     answers: [
       { label: 'Something familiar', p: 'connoisseur' },
-      { label: 'Something I’ve never tried', p: 'firstBite' },
-      { label: 'Something dramatic', p: 'showstopper' },
+      { label: 'Something new', p: 'firstBite' },
+      { label: 'Something over the top', p: 'showstopper' },
       { label: 'Something I can share', p: 'host' },
     ],
   },
   {
     id: 'q2',
-    text: 'You pass a new dessert shop. What makes you stop?',
+    text: 'Your ideal indulgence moment is…',
     answers: [
-      { label: 'The line outside', p: 'connoisseur' },
-      { label: 'A flavor I have never seen', p: 'firstBite' },
-      { label: 'The visual presentation', p: 'showstopper' },
-      { label: 'A recommendation from someone I trust', p: 'host' },
+      { label: 'Exploring the city with friends', p: 'firstBite' },
+      { label: 'A special night out', p: 'showstopper' },
+      { label: 'A solo treat after a long day', p: 'connoisseur' },
+      { label: 'Grabbing something to bring home', p: 'host' },
     ],
   },
   {
     id: 'q3',
-    text: 'Pick your ideal treat setting.',
-    answers: [
-      { label: 'A solo reset after work', p: 'connoisseur' },
-      { label: 'Exploring the city with friends', p: 'firstBite' },
-      { label: 'A special night out', p: 'showstopper' },
-      { label: 'Bringing something home', p: 'host' },
-    ],
-  },
-  {
-    id: 'q4',
-    text: 'What makes a premium dessert feel worth it?',
-    answers: [
-      { label: 'Quality and craftsmanship', p: 'connoisseur' },
-      { label: 'The experience of trying it first', p: 'firstBite' },
-      { label: 'The surprise factor', p: 'showstopper' },
-      { label: 'Making other people happy', p: 'host' },
-    ],
-  },
-  {
-    id: 'q5',
     text: 'Which clue would you investigate first?',
     answers: [
       { label: 'Three days of preparation', p: 'connoisseur' },
@@ -59,32 +41,18 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
-    id: 'q6',
-    text: 'Choose your final piece of evidence.',
+    id: 'q4',
+    text: 'Which EXxquisite are you reaching for?',
+    visual: true,
     answers: [
-      { label: '“I know what I like.”', p: 'connoisseur' },
-      { label: '“I want something new.”', p: 'firstBite' },
-      { label: '“Make it an occasion.”', p: 'showstopper' },
-      { label: '“I’m getting enough for everyone.”', p: 'host' },
+      { label: 'A classic done right', p: 'connoisseur', cookie: 'og', img: '/cookies/thumb/og.webp' },
+      { label: 'An unexpected flavor', p: 'firstBite', cookie: 'muffin', img: '/cookies/thumb/muffin.webp' },
+      { label: 'The one that steals the show', p: 'showstopper', cookie: 'lava', img: '/cookies/thumb/lava.webp' },
+      { label: 'A favorite to share', p: 'host', cookie: 'smores', img: '/cookies/thumb/smores.webp' },
     ],
   },
 ];
-
-// Optional bonus clue, shown after Q3 when one profile is clearly ahead.
-// Set FOLLOW_UP_ENABLED = false to remove it entirely; the quiz still works.
-export const FOLLOW_UP_ENABLED = true;
-export const FOLLOW_UP_AFTER = 3; // number of answered questions before the bonus clue
-export const FOLLOW_UP: Record<P, string> = {
-  firstBite: 'How far would you go to try something no one else has discovered yet?',
-  connoisseur: 'Which detail would convince you that the experience is worth the price?',
-  showstopper: 'When does dessert become part of the occasion?',
-  host: 'Who gets the first bite?',
-};
-export const FOLLOW_UP_OPTIONS = [
-  { label: 'All the way', weight: 1 },
-  { label: 'Somewhat', weight: 0.5 },
-  { label: 'Not really', weight: 0 },
-];
+export const QUESTION_COUNT = QUESTIONS.length;
 
 export type Result = {
   name: string;
@@ -93,10 +61,12 @@ export type Result = {
   bestFor: string[];
   cta: string;
   why: string;
+  line: string;
 };
 
 export const RESULTS: Record<P, Result> = {
   firstBite: {
+    line: 'You are always looking for what comes next.',
     name: 'The First Bite',
     short: 'Always first to what’s next.',
     description:
@@ -106,6 +76,7 @@ export const RESULTS: Record<P, Result> = {
     why: 'You chase the unexpected, so we matched you with a cookie that surprises from the first bite.',
   },
   connoisseur: {
+    line: 'You notice the details.',
     name: 'The Connoisseur',
     short: 'You notice every detail.',
     description:
@@ -115,6 +86,7 @@ export const RESULTS: Record<P, Result> = {
     why: 'You judge on craft, so we matched you with a cookie where the details do the talking.',
   },
   showstopper: {
+    line: 'You believe dessert should make an entrance.',
     name: 'The Showstopper',
     short: 'Dessert should make an entrance.',
     description:
@@ -124,6 +96,7 @@ export const RESULTS: Record<P, Result> = {
     why: 'You want a moment, so we matched you with a cookie built to be seen, and remembered.',
   },
   host: {
+    line: 'Your best indulgences are meant to be shared.',
     name: 'The Host',
     short: 'Made to be shared.',
     description:
@@ -182,26 +155,14 @@ export const trioFor = (signature: string): [string, string, string] => {
   return [signature, next, wild];
 };
 export const TRIO_COPY = {
-  heading: 'Your three-cookie case file',
+  heading: 'Your EXxquisite match',
+  headingPlural: 'Your EXxquisites',
   roles: ['Your signature match', 'Your next clue', 'Your wildcard'],
-  why: [
-    'Our top pick for your instincts.',
-    'Same instincts, a different flavor.',
-    'A curveball you didn’t see coming.',
-  ],
-  framing: [
-    { t: 'Try one', d: 'Start with your signature match.' },
-    { t: 'Build a trio', d: 'Add your next clue and wildcard.' },
-    { t: 'Take home the box', d: 'Or bring a box to share.' },
-  ],
 };
 
 export const COPY = {
-  title: 'Which Crumb Are You?',
-  tagline: 'Every indulgence leaves a clue.',
-  intro: 'Answer six quick questions to reveal your Last Crumb personality.',
-  hook: 'The final clue is the first bite.',
-  noWrong: 'No wrong answers. Just different kinds of indulgence.',
+  title: 'The Xx Factor',
+  tagline: 'Discover your Last Crumb match.',
   start: 'Open the case file',
   storeCta: 'Find a Last Crumb store',
   storeUrl: 'https://lastcrumb.com/pages/stores',

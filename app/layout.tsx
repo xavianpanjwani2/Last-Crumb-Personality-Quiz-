@@ -9,9 +9,9 @@ import '@fontsource/ibm-plex-mono/500.css';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Which Crumb Are You? | Last Crumb',
-  description: 'Every indulgence leaves a clue. Answer six quick questions to reveal your Last Crumb personality.',
-  openGraph: { title: 'Which Crumb Are You?', description: 'Every indulgence leaves a clue.' },
+  title: 'The Xx Factor | Last Crumb',
+  description: 'Discover your Last Crumb match.',
+  openGraph: { title: 'The Xx Factor', description: 'Discover your Last Crumb match.' },
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0a0a0a', viewportFit: 'cover' };
