@@ -247,48 +247,29 @@ Layout reference: ChatGPT mock supplied by the team.""")
 
 # ================================================================ SLIDE 6
 s6 = prs.slides.add_slide(BLANK)
-base(s6, "METHODOLOGY  ·  DIRECT OBSERVATION", 6)
-title(s6, [[("We tested the experience people\vwould ", {}), ("actually encounter", {"color": RED})]],
-      "We moved beyond asking what people might do and observed how they responded to the product and the retail environment.")
-IY = 270; IW = 610; IH = 296
-# panel 1 — tasting
-p1_img = pic(s6, "slide06_tasting_image", "assets/slide06_tasting.jpg", 80, IY, IW, IH)
-p1_lab = text(s6, "slide06_tasting_label", 80, IY + IH + 16, IW, 20, "GUIDED DESSERT TASTING", size=15, color=GOLD, font=MONO, bold=True, spc=300)
-p1_txt = text(s6, "slide06_tasting_caption", 80, IY + IH + 42, IW, 60,
-              "Taste, texture, packaging, and indulgence with 50+ attendees across two sessions.", size=21, color=CREAM)
-p1_sub = text(s6, "slide06_tasting_detail", 80, IY + IH + 96, IW, 18, "FABRIK DUMBO  ·  NOVEMBER 3", size=11, color="8A8478", font=MONO, spc=200)
-# panel 2 — ethnography contact sheet (17 stores)
-X2 = 750
-p2_bg = rect(s6, "slide06_ethnography_panel", X2, IY, IW, IH, fill=PANEL, line=LINEG, lw=0.75)
-p2_tiles = []
-cols = 6; tw = 72; gap = 12; gx = X2 + (IW - (cols * tw + (cols - 1) * gap)) / 2
-for i in range(17):
-    r, c = divmod(i, cols)
-    p2_tiles.append(rect(s6, f"slide06_ethnography_store_{i+1:02d}", gx + c * (tw + gap), IY + 24 + r * (tw * 0.78 + gap), tw, tw * 0.78,
-                         fill=("1C1C1C"), line=GOLD, lw=1.25))
-    t_ = p2_tiles[-1]; tf_ = t_.text_frame; tf_.margin_left = Pt(6); tf_.margin_bottom = Pt(4); tf_.vertical_anchor = MSO_ANCHOR.BOTTOM
-    pr = tf_.paragraphs[0]; pr.alignment = PP_ALIGN.LEFT; rr = pr.add_run(); rr.text = f"{i+1:02d}"; rr.font.size = Pt(10); rr.font.name = MONO; rr.font.color.rgb = rgb("8A8478")
-p2_big = text(s6, "slide06_ethnography_big", X2 + 32, IY + 24 + 3 * (tw * 0.78 + gap) + 2, IW - 64, 56,
-              [[("17", {"size": 56, "bold": True, "color": GOLD}), ("  stores  ·  ", {"size": 20, "color": DIM}),
-                ("7", {"size": 56, "bold": True, "color": GOLD}), ("  brands", {"size": 20, "color": DIM})]], anchor=MSO_ANCHOR.MIDDLE)
-p2_lab = text(s6, "slide06_ethnography_label", X2, IY + IH + 16, IW, 20, "COMPETITOR STORE ETHNOGRAPHY", size=15, color=GOLD, font=MONO, bold=True, spc=300)
-p2_txt = text(s6, "slide06_ethnography_caption", X2, IY + IH + 42, IW, 60,
-              "Seven brands and 17 New York stores in neighborhoods Last Crumb plans to open.", size=21, color=CREAM)
-# closing statement band (cream, high-contrast)
-CY = 706
-cl_band = rect(s6, "slide06_closing_band", 80, CY, 1280, 56, fill=CREAM)
-cl_txt = text(s6, "slide06_closing_statement", 100, CY, 1240, 56,
-              [[("Curiosity gets attention. ", {"font": SERIF, "italic": True, "color": BLACK}),
-                ("A convincing experience gets people to visit.", {"font": SERIF, "italic": True, "color": RED})]],
-              size=27, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-add_builds(s6, [[p1_img, p1_lab, p1_txt, p1_sub], [p2_bg] + p2_tiles + [p2_big, p2_lab, p2_txt], [cl_band, cl_txt]])
+bg = s6.background.fill; bg.solid(); bg.fore_color.rgb = rgb(BLACK)
+text(s6, "footer_slide_number", 1300, 782, 60, 16, "06", size=10, color="8A8478", font=MONO, align=PP_ALIGN.RIGHT, spc=200)
+t6 = text(s6, "slide06_title", 62, 34, 1330, 100, "We studied the tasting and the store visit.", size=74, bold=True, color=CREAM)
+p1_img = pic(s6, "slide06_tasting_image", "assets/slide06_tasting.jpg", 72, 154, 548, 408)
+p1_h = text(s6, "slide06_tasting_heading", 72, 578, 548, 44, "Guided dessert tasting", size=36, bold=True, color=CREAM)
+p1_c = text(s6, "slide06_tasting_caption", 72, 626, 548, 36, "50+ attendees across two sessions", size=27, color=CREAM)
+r_top = pic(s6, "slide06_store_levain", "assets/slide06_store_levain.jpg", 646, 154, 721, 218)
+r_bl = pic(s6, "slide06_store_insomnia", "assets/slide06_store_insomnia.jpg", 646, 380, 380, 182)
+r_br = pic(s6, "slide06_store_crumbl", "assets/slide06_store_crumbl.jpg", 1034, 380, 333, 182)
+p2_h = text(s6, "slide06_stores_heading", 646, 578, 721, 44, "Competitor store visits", size=36, bold=True, color=CREAM)
+p2_c = text(s6, "slide06_stores_caption", 646, 626, 721, 36, "17 stores across 7 brands", size=27, color=CREAM)
+cl_band = rect(s6, "slide06_closing_band", 62, 696, 1316, 78, fill=CREAM)
+cl_txt = text(s6, "slide06_closing_statement", 62, 696, 1316, 78,
+              [[("Curiosity gets ", {"color": BLACK}), ("attention.", {"color": RED}), (" An experience gets people to visit.", {"color": BLACK})]],
+              size=40, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+add_builds(s6, [[t6, p1_img, p1_h, p1_c], [r_top, r_bl, r_br, p2_h, p2_c], [cl_band, cl_txt]])
 notes(s6, """SPEAKER CUE
 We did not stop at asking what consumers might do. We put the product in front of people, observed their reactions, and studied how competing retail environments create a reason to enter. That distinction becomes important as we move into the situation analysis.
 
-BUILD (3 clicks): guided tasting image + caption -> competitor store ethnography + caption -> closing statement.
-FACTS (current deck slide 6): more than 50 attendees across two sessions at Fabrik DUMBO, November 3; 7 brands, 17 stores around New York City, all in neighborhoods Last Crumb plans to open in.
-IMAGE: slide06_tasting_image = event photo already in the current deck (Fabrik DUMBO guided dessert tasting, table shot), cropped and slightly darkened. Replaceable.
-COMPETITOR STORE PANEL: no store-observation photography exists in the source deck or project, and none was sourced externally. The panel is an editable contact sheet (17 tiles = 17 stores). To upgrade, drop real store photos over tiles slide06_ethnography_store_01..17 or replace the whole panel. If external imagery is added, record URL and license in the manifest.""")
+BUILD (3 clicks): title + guided tasting photo and caption -> competitor store photos and caption -> closing statement.
+FACTS (current deck slide 6): 50+ attendees across two sessions (Fabrik DUMBO, November 3); 17 stores across 7 brands around New York City. Nothing invented.
+IMAGES (all supplied by the team, none sourced externally): slide06_tasting_image = the Last Crumb guided tasting event photo; slide06_store_levain, slide06_store_insomnia, slide06_store_crumbl = competitor store photos (Levain Bakery, Insomnia Cookies, Crumbl). Originals in assets/src-slide06-*; crops in assets/slide06_*.jpg.
+Layout reference: team screenshot of the intended slide. The closing line follows the screenshot wording.""")
 
 prs.save("out/LastCrumb_Capstone_Slides_3-6.pptx")
 print("saved")
