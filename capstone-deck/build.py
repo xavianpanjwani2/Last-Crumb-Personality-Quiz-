@@ -146,22 +146,33 @@ def group_names(slide, names):
 # ================================================================ SLIDE 3
 s3 = prs.slides.add_slide(BLANK)
 bg = s3.background.fill; bg.solid(); bg.fore_color.rgb = rgb(BLACK)
-hero = pic(s3, "slide03_storefront_hero", "assets/slide03_storefront_hero.jpg", 747, 0, 693, 810)
-text(s3, "footer_slide_number", 45, 782, 100, 16, "03", size=10, color="8A8478", font=MONO, spc=200)
-lab3 = text(s3, "slide03_label", 45, 232, 680, 36, "LAST CRUMB IN NEW YORK", size=26, bold=True, color=CREAM, spc=60)
-t3 = text(s3, "slide03_title", 45, 290, 695, 180, "FROM ONLINE DROPS\vTO PHYSICAL RETAIL", size=66, bold=True, color=CREAM, line_spacing=0.98)
-sub3 = text(s3, "slide03_subtitle", 45, 468, 680, 50, "Starting in Williamsburg", size=36, color=CREAM)
-rule3 = rect(s3, "slide03_red_rule", 45, 540, 134, 5, fill=RED)
-close3 = text(s3, "slide03_closing", 45, 570, 690, 60,
-              [[("Make the ", {}), ("$8", {"color": RED}), (" cookie worth the trip.", {})]], size=40, bold=True, color=CREAM)
-add_builds(s3, [[lab3, t3], [sub3], [rule3, close3]])
+hero = pic(s3, "slide03_storefront_hero", "assets/slide03_storefront_hero.jpg", 762, 0, 678, 810)
+text(s3, "footer_slide_number", 46, 752, 100, 20, "03", size=14, color="8A8478", font=MONO, spc=200)
+t3 = text(s3, "slide03_title", 88, 80, 660, 70, "Last Crumb in New York", size=48, bold=True, color=CREAM)
+# beat 1: where it started (phone + cookie icon, native shapes)
+ph = rect(s3, "slide03_existing_state_phone", 88, 195, 62, 108, fill=BLACK, line=CREAM, lw=2.25, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+ph.adjustments[0] = 0.16
+ph_notch = rect(s3, "slide03_existing_state_phone_notch", 108, 204, 22, 3, fill=CREAM)
+ph_cookie = pic(s3, "slide03_existing_state_cookie", "assets/slide03_phone_cookie.png", 99, 227, 40, 40)
+ph_dot = rect(s3, "slide03_existing_state_phone_home", 116, 288, 6, 6, fill=CREAM, shape=MSO_SHAPE.OVAL)
+b1_lab = text(s3, "slide03_existing_state_label", 196, 204, 520, 30, "WHERE IT STARTED", size=24, bold=True, color=CREAM, spc=80)
+b1_txt = text(s3, "slide03_existing_state_copy", 196, 236, 540, 60, "Limited online drops.", size=44, bold=True, color=CREAM)
+# beat 2: the shift
+b2_lab = text(s3, "slide03_shift_label", 88, 350, 520, 30, "THE SHIFT", size=24, bold=True, color=CREAM, spc=80)
+b2_txt = text(s3, "slide03_shift_copy", 88, 388, 660, 120, "Physical retail,\vstarting in Williamsburg.", size=48, bold=True, color=CREAM, line_spacing=0.98)
+b2_arrow = line(s3, "slide03_shift_arrow", 606, 528, 734, 528, color=RED, w=6, arrow=True)
+# beat 3: the opportunity
+b3_lab = text(s3, "slide03_opportunity_label", 88, 586, 520, 30, "THE OPPORTUNITY", size=24, bold=True, color=CREAM, spc=80)
+b3_txt = text(s3, "slide03_opportunity_copy", 88, 618, 665, 60,
+              [[("Make the ", {}), ("$8", {"color": RED}), (" cookie worth the trip.", {})]], size=38, bold=True, color=CREAM)
+add_builds(s3, [[t3], [ph, ph_notch, ph_cookie, ph_dot, b1_lab, b1_txt], [b2_lab, b2_txt, b2_arrow], [b3_lab, b3_txt]])
 notes(s3, """SPEAKER CUE
 Before we get into the research, let's establish where Last Crumb is today and how the business is changing.
-Last Crumb began with an online, scarcity-driven model of limited drops. As the brand moves from Williamsburg toward broader Manhattan retail, the communications challenge changes: discovery now has to become repeatable store behavior. The opportunity is to make the $8 cookie worth the trip.
+Last Crumb began with an online, scarcity-driven model of limited drops. The shift is physical retail, starting in Williamsburg. As the brand moves toward broader Manhattan retail, discovery has to become repeatable store behavior. The opportunity is to make the $8 cookie worth the trip.
 
-BUILD (3 clicks): label + title (the existing online-drop state to physical retail) -> "Starting in Williamsburg" -> red rule + the opportunity line.
-IMAGE: slide03_storefront_hero = right half of the team's reference mock (a person at a Last Crumb counter served by the X-eyed mascot); it is an illustrative render, not a photo of a real store. Original mock: assets/src-slide03-reference-mock.png. Replace with a real store photo when available.
-Layout reference: team-supplied mock.""")
+BUILD (4 clicks): title -> where it started (limited online drops, shown first as the existing state) -> the shift (physical retail, starting in Williamsburg) -> the opportunity.
+IMAGE: slide03_storefront_hero = right side of the team's reference mock (a person at a Last Crumb counter served by the X-eyed mascot); an illustrative render, not a photo of a real store. Original mock: assets/src-slide03-reference-mock-2.png. Phone icon = native shapes with the real OG cookie (public/cookies/og.webp). Replace the hero with a real store photo when available.
+Layout reference: team-supplied mock; typography follows the Last Crumb brand kit (Neue Montreal), not the mock's font.""")
 
 # ================================================================ SLIDE 4
 s4 = prs.slides.add_slide(BLANK)
