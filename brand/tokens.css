@@ -1,0 +1,21 @@
+/* Last Crumb brand tokens.
+   Colors: Canva "Last Crumb" brand kit + lastcrumb.com CSS (they agree).
+   Fonts: Canva kit uses Neue Montreal (Title/Heading/Body); the site also uses
+   Schotis (serif accent) and Fragment Mono. Neue Montreal and Schotis are
+   licensed fonts and are NOT bundled here: get the files from the brand owner.
+   The Dessert Passport prototype used Anton / Courier Prime / Inter instead. */
+:root{
+  --lc-ground:#0A0A0A;      /* site background / Canva #0a0a0a */
+  --lc-surface:#111111;     /* Canva #111111 */
+  --lc-ink:#F5F1EA;         /* cream, text on dark / paper */
+  --lc-ink-dim:#B8B2A8;     /* Canva #b8b2a8 */
+  --lc-crumb:#DA2F20;       /* primary red */
+  --lc-crumb-bright:#E8503A;
+  --lc-crumb-deep:#A92315;  /* site; passport prototype used #B3261A */
+  --lc-line:rgba(245,241,234,.12);
+
+  --lc-font-sans:"Neue Montreal",system-ui,sans-serif;
+  --lc-font-serif:"Schotis",Georgia,serif;
+  --lc-font-mono:"Fragment Mono",ui-monospace,monospace;
+}
+/* Canva type scale: Title ~59px, Heading ~25.2px, Body ~12.8px (all Neue Montreal, bold toggle on) */
