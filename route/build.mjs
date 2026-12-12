@@ -17,6 +17,7 @@ const W = 1632, H = 1056, PW = 544;
 const C = { ground: '#0A0A0A', panel: '#141210', cream: '#F5F1EA', dim: '#CFC9BE', gold: '#C8A15B', edge: '#6B5835', red: '#d83927', sage: '#7E9A74' };
 const xx = JSON.parse(fs.readFileSync(`${A}/xx.json`, 'utf8'));
 const qr = fs.readFileSync(`${A}/qr.svg`, 'utf8').replace(/<svg[^>]*>/, m => m.replace('<svg', '<svg width="100%" height="100%"'));
+const qr2 = fs.readFileSync(`${A}/qr-passport.svg`, 'utf8').replace(/<svg[^>]*>/, m => m.replace('<svg', '<svg width="100%" height="100%"'));
 const hasUp = fs.existsSync(`${A}/pano-up.png`);
 const PANO = hasUp ? 'assets/pano-up.png' : 'assets/pano-src.png';
 
@@ -40,7 +41,7 @@ body{width:${W}px;font-family:'NM','Helvetica Neue',Arial,sans-serif;color:${C.c
 .dsc{font-family:'Lora',Georgia,serif;font-style:italic;font-size:15px;line-height:1.4;color:${C.cream};opacity:.95}
 .tag{font-family:'Plex',monospace;font-weight:700;font-size:12.5px;letter-spacing:.3em;color:${C.gold};text-transform:uppercase;white-space:nowrap}
 .rl{display:flex;align-items:center;gap:16px}.rl::after{content:'';flex:1;height:1px;background:${C.gold};opacity:.75}
-.pill{display:inline-block;background:${C.red};color:#fff;border-radius:999px;padding:9px 20px;font-family:'Plex',monospace;font-weight:700;font-size:12px;letter-spacing:.24em;text-transform:uppercase}
+.pill{display:inline-block;white-space:nowrap;background:${C.red};color:#fff;border-radius:999px;padding:9px 20px;font-family:'Plex',monospace;font-weight:700;font-size:12px;letter-spacing:.24em;text-transform:uppercase}
 svg{display:block}
 .proof{position:absolute;inset:0;pointer-events:none;z-index:50;font-family:Arial,sans-serif}
 `;
@@ -132,12 +133,15 @@ const legend = `
 </div>
 `;
 
-const qrBlock = (withQr) => `
-<div class="abs" style="left:48px;top:796px;width:152px;height:152px;${withQr ? '' : 'border:2px dashed rgba(245,241,234,.0)'}">${withQr ? qr : ''}</div>
-<div class="abs" style="left:224px;top:808px;width:290px">
- <div style="display:flex;align-items:center;gap:10px;font-weight:700;font-style:italic;font-size:27px;letter-spacing:-.01em;white-space:nowrap">THE ${XX(46)} FACTOR</div>
- <div class="pill" style="margin-top:20px">Take the quiz</div>
- </div>`;
+const qrBlock = (withQr) => {
+  const col = (x, svg, lock, pill) => `
+<div class="abs" style="left:${x}px;top:766px;width:136px;height:136px">${withQr ? svg : ''}</div>
+<div class="abs" style="left:${x}px;top:914px;width:232px">
+ <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-style:italic;font-size:21px;letter-spacing:-.01em;white-space:nowrap">${lock}</div>
+ <div class="pill" style="margin-top:14px;font-size:11px;padding:8px 16px">${pill}</div>
+</div>`;
+  return col(48, qr, `THE ${XX(36)} FACTOR`, 'Take the quiz') + col(280, qr2, 'DESSERT PASSPORT', 'Admin dashboard');
+};
 
 const page2 = (proof, withQr = true) => `<div class="page" id="p2"><div class="grain"></div>${mapSvg}
  <div class="abs tag rl" style="left:48px;top:48px;width:450px">Williamsburg</div>
@@ -156,7 +160,7 @@ const page2 = (proof, withQr = true) => `<div class="page" id="p2"><div class="g
  ${stopText(1384, 812, 224, '07', 'Accomplices in EXxcess', 'Bring someone in on it. A successful referral unlocks a secret indulgence.')}
  ${legend}${qrBlock(withQr)}
  <img class="abs" src="assets/icon-bridge.png" style="left:236px;top:512px;width:250px;opacity:.95">
- <div class="abs tag" style="left:48px;top:990px;font-size:11px;letter-spacing:.22em;font-weight:700;opacity:.9">A Last Crumb campaign map</div>${proof ? proofLayer(2) : ''}</div>`;
+ <div class="abs tag" style="left:48px;top:1000px;font-size:11px;letter-spacing:.22em;font-weight:700;opacity:.9">A Last Crumb campaign map</div>${proof ? proofLayer(2) : ''}</div>`;
 
 // ---------- proof overlay ---------------------------------------------------
 function proofLayer(p) {
