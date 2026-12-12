@@ -135,12 +135,12 @@ const legend = `
 
 const qrBlock = (withQr) => {
   const col = (x, svg, lock, pill) => `
-<div class="abs" style="left:${x}px;top:766px;width:136px;height:136px">${withQr ? svg : ''}</div>
-<div class="abs" style="left:${x}px;top:914px;width:232px">
- <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-style:italic;font-size:21px;letter-spacing:-.01em;white-space:nowrap">${lock}</div>
+<div class="abs" style="left:${x}px;top:766px;width:232px;text-align:center">
+ <div style="width:136px;height:136px;margin:0 auto">${withQr ? svg : ''}</div>
+ <div style="margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-style:italic;font-size:21px;letter-spacing:-.01em;white-space:nowrap">${lock}</div>
  <div class="pill" style="margin-top:14px;font-size:11px;padding:8px 16px">${pill}</div>
 </div>`;
-  return col(48, qr, `THE ${XX(36)} FACTOR`, 'Take the quiz') + col(280, qr2, 'DESSERT PASSPORT', 'Admin dashboard');
+  return col(40, qr, `THE ${XX(36)} FACTOR`, 'Take the quiz') + col(272, qr2, 'DESSERT PASSPORT', 'Admin dashboard');
 };
 
 const page2 = (proof, withQr = true) => `<div class="page" id="p2"><div class="grain"></div>${mapSvg}
