@@ -34,3 +34,6 @@ One enhancement: **Topaz Image Upscale v2, Standard V2, 2×** on `map/assets/sky
 - Canva: **pending.** This sandbox cannot upload to canva.com (network block), so no native Canva file was created. Editable source = `build.mjs` + `assets/`.
 - Prices: no FedEx quote was obtained. Use the planning table (estimates, not quotes): 10 maps $30–42, 15 $44–61, 20 $57–80, 30 $84–118 (assumes $2.50–3.50 per double-sided color 11×17 sheet + one proof + NYC tax). Ask the store for the one-sheet price before running. No order or charge was made.
 - The production quiz at that URL is still the earlier version until the new Xx Factor quiz is promoted.
+
+## LETTER tri-fold version (8.5 x 11 in sheet)
+`build-letter.mjs` -> `out/xx-route-letter-print.pdf` (2 pages, 792 x 612 pt = 11 x 8.5 in landscape), `-NO-QR`, `-proof`. Z-fold, three 3 2/3 in panels, creases at 264 / 528 pt. Re-laid out (not scaled) so body copy stays >= 13.5 px (~10 pt). Same copy, QRs, art. Duplex: flip on short edge. Printers leave an unprintable ~0.17-0.25 in edge on letter stock: ask for borderless/full-bleed or accept a thin white edge.
