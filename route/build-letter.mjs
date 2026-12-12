@@ -108,7 +108,7 @@ const mapSvg = `
  <g stroke="${C.gold}" stroke-width="2.4">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6 + Math.PI / 12; return `<line x1="${(880 + 80 * Math.cos(a)).toFixed(1)}" y1="${(RY + 80 * Math.sin(a)).toFixed(1)}" x2="${(880 + 96 * Math.cos(a)).toFixed(1)}" y2="${(RY + 96 * Math.sin(a)).toFixed(1)}"/>`; }).join('')}</g>
  <circle cx="880" cy="${RY}" r="68" fill="#141210" stroke="${C.gold}" stroke-width="3"/>
  <circle cx="880" cy="${RY}" r="59" fill="none" stroke="${C.gold}" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="2 4"/>
- <svg x="${880 - 46}" y="${RY - 46 / XR / 2}" width="92" height="${92 / XR}" viewBox="${xx.vb}"><path fill="${C.red}" fill-rule="evenodd" d="${xx.d}"/></svg>
+ <svg x="${880 - 46}" y="${RY - 92 / XR / 2}" width="92" height="${92 / XR}" viewBox="${xx.vb}"><path fill="${C.red}" fill-rule="evenodd" d="${xx.d}"/></svg>
  ${node(52, 140, 27, 34)}${node(52, 320, 27, 34)}${node(430, 510, 27, 34)}${node(610, 430, 27, 34)}${node(770, 500, 29, 36)}${node(770, 640, 29, 36)}
 </svg>`;
 

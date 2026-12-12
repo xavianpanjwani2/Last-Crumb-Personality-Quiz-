@@ -119,7 +119,7 @@ const mapSvg = `
  <g stroke="${C.gold}" stroke-width="3">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6 + Math.PI / 12; return `<line x1="${(1360 + 108 * Math.cos(a)).toFixed(1)}" y1="${(400 + 108 * Math.sin(a)).toFixed(1)}" x2="${(1360 + 128 * Math.cos(a)).toFixed(1)}" y2="${(400 + 128 * Math.sin(a)).toFixed(1)}"/>`; }).join('')}</g>
  <circle cx="1360" cy="400" r="94" fill="#141210" stroke="${C.gold}" stroke-width="4"/>
  <circle cx="1360" cy="400" r="82" fill="none" stroke="${C.gold}" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 5"/>
- <svg x="${1360 - 62}" y="${400 - 62 / (xx.w / xx.h) / 2}" width="124" height="${124 / (xx.w / xx.h)}" viewBox="${xx.vb}"><path fill="${C.red}" fill-rule="evenodd" d="${xx.d}"/></svg>
+ <svg x="${1360 - 62}" y="${400 - 124 / (xx.w / xx.h) / 2}" width="124" height="${124 / (xx.w / xx.h)}" viewBox="${xx.vb}"><path fill="${C.red}" fill-rule="evenodd" d="${xx.d}"/></svg>
  ${node(96, 196, 36, 44)}${node(96, 440, 36, 44)}${node(700, 700, 36, 44)}${node(850, 540, 36, 44)}${node(1235, 760, 40, 48)}${node(1485, 760, 40, 48)}
  <text transform="translate(1034 760) rotate(90)" text-anchor="middle" font-size="14" letter-spacing="7" fill="${C.gold}" font-family="NM">EAST RIVER</text>
 </svg>`;
